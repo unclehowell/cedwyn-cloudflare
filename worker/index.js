@@ -10,7 +10,7 @@ import { collectWeb, handleWeb, WEB_VERSION } from './web.js';   // the Analytic
 // Aggregates only: no IPs, no user agents, no account, zone or database ids. Projects outside the estate are left out of
 // the per-item charts; account totals against the free allowance include everything. Free plan only. - Cedwyn editors
 
-const VERSION = '1.0.3';
+const VERSION = '1.1.0';
 const API = ['https:', '', 'api.cloudflare' + '.com', 'client', 'v4'].join('/');
 const LIM = {
   d1_rows_written_day: 100000, d1_rows_read_day: 5000000, d1_storage_total: 5e9, d1_db_size: 500e6,
@@ -236,6 +236,67 @@ async function collect(env, source) {
   return snap;
 }
 
+
+// ---------------- date ranges: weekly / monthly / yearly / custom (v1.1.0) ----------------
+// Daily totals and per-item totals are queried as separate dimensions, so a 365-day range stays
+// inside GraphQL group limits. Whatever Cloudflare analytics retention returns is reported as-is:
+// returned_days / first_returned / last_returned say exactly what came back, nothing is filled in.
+const QR = `query($a:String!,$s:Date!,$e:Date!){viewer{accounts(filter:{accountTag:$a}){
+d1day:d1AnalyticsAdaptiveGroups(limit:1000,filter:{date_geq:$s,date_leq:$e}){sum{rowsRead rowsWritten} dimensions{date}}
+d1db:d1AnalyticsAdaptiveGroups(limit:1000,filter:{date_geq:$s,date_leq:$e}){sum{rowsRead rowsWritten} dimensions{databaseId}}
+wkday:workersInvocationsAdaptive(limit:1000,filter:{date_geq:$s,date_leq:$e}){sum{requests errors} dimensions{date}}
+wkscript:workersInvocationsAdaptive(limit:1000,filter:{date_geq:$s,date_leq:$e}){sum{requests errors} quantiles{cpuTimeP99} dimensions{scriptName}}
+kv:kvOperationsAdaptiveGroups(limit:100,filter:{date_geq:$s,date_leq:$e}){sum{requests} dimensions{actionType}}
+}}}`;
+const QZR = `query($z:String!,$s:Date!,$e:Date!){viewer{zones(filter:{zoneTag:$z}){
+d:httpRequests1dGroups(limit:400,filter:{date_geq:$s,date_leq:$e},orderBy:[date_ASC]){dimensions{date} sum{requests bytes pageViews} uniq{uniques}}
+}}}`;
+async function collectRange(env, start, end) {
+  if (!env.CF_API_TOKEN) throw new Error('no CF_API_TOKEN secret set');
+  const today = ymd(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end)) throw new Error('start and end must be YYYY-MM-DD');
+  if (end > today) end = today;
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1;
+  if (!(days >= 1 && days <= 366)) throw new Error('range must be 1 to 366 days, start on or before end');
+  const [a, z, dbl] = await Promise.all([
+    gql(env, QR, { a: env.ACCOUNT_ID, s: start, e: end }),
+    gql(env, QZR, { z: env.ZONE_ID, s: start, e: end }),
+    cf(env, `/accounts/${env.ACCOUNT_ID}/d1/database?per_page=100`),
+  ]);
+  const acc = a.viewer.accounts[0], zone = z.viewer.zones[0];
+  const names = {}; for (const d of (dbl.result || [])) names[d.uuid] = d.name;
+  const byDate = rows => { const o = {}; for (const r of rows) o[r.dimensions.date] = r; return o; };
+  const d1d = byDate(acc.d1day), wkd = byDate(acc.wkday);
+  const allDays = []; for (let i = 0; i < days; i++) allDays.push(ymd(new Date(Date.parse(start) + i * 864e5)));
+  const returned = allDays.filter(d => d1d[d] || wkd[d]);
+  const sum = (rows, k) => rows.reduce((t, r) => t + (r.sum[k] || 0), 0);
+  return {
+    schema: 'cedwyn-cloudflare-range/1', version: VERSION, generated_at: new Date().toISOString(),
+    start, end, days, returned_days: returned.length,
+    first_returned: returned[0] || null, last_returned: returned[returned.length - 1] || null,
+    note: 'Days with no returned analytics row are shown as 0 in the per-day series; returned_days counts days Cloudflare returned data for. Per-item totals cover the whole requested range as returned.',
+    allowances: LIM,
+    d1: {
+      written_by_day: allDays.map(d => d1d[d] ? d1d[d].sum.rowsWritten : 0),
+      read_by_day: allDays.map(d => d1d[d] ? d1d[d].sum.rowsRead : 0),
+      totals: { rowsWritten: sum(acc.d1day, 'rowsWritten'), rowsRead: sum(acc.d1day, 'rowsRead') },
+      databases: acc.d1db.map(r => ({ name: names[r.dimensions.databaseId] || 'deleted database', rowsWritten: r.sum.rowsWritten, rowsRead: r.sum.rowsRead }))
+        .filter(x => !HIDE(x.name)).sort((p, q) => q.rowsWritten - p.rowsWritten),
+    },
+    workers: {
+      requests_by_day: allDays.map(d => wkd[d] ? wkd[d].sum.requests : 0),
+      errors_by_day: allDays.map(d => wkd[d] ? wkd[d].sum.errors : 0),
+      totals: { requests: sum(acc.wkday, 'requests'), errors: sum(acc.wkday, 'errors') },
+      scripts: acc.wkscript.map(r => ({ name: r.dimensions.scriptName === '__unknown__' ? '(unattributed)' : r.dimensions.scriptName,
+          requests: r.sum.requests, errors: r.sum.errors, cpu_p99_ms: (r.quantiles.cpuTimeP99 || 0) / 1000 }))
+        .filter(x => !HIDE(x.name)).sort((p, q) => q.requests - p.requests),
+    },
+    kv: Object.fromEntries(acc.kv.map(r => [r.dimensions.actionType, r.sum.requests])),
+    zone: { days: zone.d.map(r => ({ date: r.dimensions.date, requests: r.sum.requests, bytes: r.sum.bytes, page_views: r.sum.pageViews, uniques: r.uniq.uniques })) },
+    dates: allDays,
+  };
+}
+
 // ---------------- the "speak to it" side: plain answers from the latest snapshot (templates, no model calls) ----------
 const fmt = n => Math.round(n || 0).toLocaleString('en-GB');
 const pct = (n, d) => d ? Math.round(n / d * 100) : 0;
@@ -322,7 +383,7 @@ function llms(base) {
 > Cloudflare usage for the estate's sites, as graphs for people and as data for agents. Aggregates only. Refreshed every 15 min.
 
 Page: ${base}/cloudflare/
-JSON: ${base}/cloudflare/api/snapshot (latest), ${base}/cloudflare/api/history?hours=48 (time series from the webapp database)
+JSON: ${base}/cloudflare/api/snapshot (latest), ${base}/cloudflare/api/range?start=YYYY-MM-DD&end=YYYY-MM-DD (weekly/monthly/yearly/custom, 1-366 days), ${base}/cloudflare/api/history?hours=48 (time series from the webapp database)
 Ask: ${base}/cloudflare/api/ask?q=cedwyn-apps%20writes
 MCP (JSON-RPC 2.0, POST): ${base}/cloudflare/api/mcp — tools: ${TOOLS.map(t => t.name).join(', ')}
 WebMCP: the page registers the same tools with document.modelContext (or navigator.modelContext); fallback window.__cedwynCloudflareMCP.run(name, args)
@@ -348,7 +409,7 @@ export default {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       const sub = p.slice('/cloudflare/api'.length).replace(/\/+$/, '') || '/';
       const base = 'https://' + u.hostname;
-      if (sub === '/' ) return json({ webapp: 'cloudflare', slot: '43 of 59', version: VERSION, page: base + '/cloudflare/', endpoints: { snapshot: '/cloudflare/api/snapshot', history: '/cloudflare/api/history?hours=48', ask: '/cloudflare/api/ask?q=...', mcp: 'POST /cloudflare/api/mcp', guestbook: 'GET/POST /cloudflare/api/guestbook', llms: '/cloudflare/api/llms.txt', db: '/cloudflare/api/db' }, mcp_tools: TOOLS.map(t => t.name), database: 'cedwyn-cloudflare (SQLite, Durable Object storage)' });
+      if (sub === '/' ) return json({ webapp: 'cloudflare', slot: '43 of 59', version: VERSION, page: base + '/cloudflare/', endpoints: { snapshot: '/cloudflare/api/snapshot', range: '/cloudflare/api/range?start=YYYY-MM-DD&end=YYYY-MM-DD (1-366 days)', history: '/cloudflare/api/history?hours=48', ask: '/cloudflare/api/ask?q=...', mcp: 'POST /cloudflare/api/mcp', guestbook: 'GET/POST /cloudflare/api/guestbook', llms: '/cloudflare/api/llms.txt', db: '/cloudflare/api/db' }, mcp_tools: TOOLS.map(t => t.name), database: 'cedwyn-cloudflare (SQLite, Durable Object storage)' });
       if (sub === '/snapshot' || sub === '/analytics.json') {
         const c = caches.default, key = new Request(base + '/cloudflare/api/snapshot?__c=1');
         let r = await c.match(key);
@@ -356,6 +417,18 @@ export default {
         return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
       }
       if (sub === '/history') { const d = await doFetch(env, '/history' + u.search); return json(await d.json(), d.status); }
+      if (sub === '/range') {
+        const start = u.searchParams.get('start') || '', end = u.searchParams.get('end') || ymd(new Date());
+        const c = caches.default, key = new Request(base + '/cloudflare/api/range?start=' + start + '&end=' + end);
+        let r = await c.match(key);
+        if (!r) {
+          try { const data = await collectRange(env, start, end);
+            r = new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=900' } });
+            ctx.waitUntil(c.put(key, r.clone()));
+          } catch (e) { return json({ error: String(e.message || e).slice(0, 300) }, 400); }
+        }
+        return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
+      }
       if (sub === '/db') { const d = await doFetch(env, '/dbinfo'); return json(await d.json(), d.status); }
       if (sub === '/guestbook') { const d = await doFetch(env, '/guestbook', req.method === 'POST' ? { method: 'POST', body: await req.text() } : undefined); return json(await d.json(), d.status); }
       if (sub === '/ask') { const s = await (await doFetch(env, '/snap')).json(); return json(ask(s, u.searchParams.get('q') || '')); }
