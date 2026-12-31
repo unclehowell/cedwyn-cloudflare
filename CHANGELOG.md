@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 (31 Dec 2026)
+Range bar charts use their own allowance again: per-bar allowance ticks and the amber/red colours at 80% and 95%
+are drawn for weekly, monthly, yearly and custom ranges. Before this fix the range pass passed `lims` to the bar
+renderer, which ignored it, so range bars were always plain blue with no allowance mark. Single-day bars and meters
+are unchanged. Backend: no logic change; this release also redeploys `bfe-analytics` v1.1.0 (range API) and routes
+`bucklerfamily.estate/cloudflare/api/*` to it.
+
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.
 Range charts and allowance meters use /cloudflare/api/range (1-366 days, cached 15 min); ranges over 62 days bucket

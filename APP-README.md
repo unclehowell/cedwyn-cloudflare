@@ -9,8 +9,10 @@ Address: https://bucklerfamily.estate/cloudflare (the apex forwards to https://c
 - Page: index.html, cloudflare.css, cloudflare.js (this branch; the site build publishes it at /cloudflare/ with the shared
   header, burger, agent footer and site guest book). "43 of 59" sits in the header's numbering slot.
 - Backend (serverless): worker/index.js, deployed as the Cloudflare Worker `bfe-analytics` on the route
-  `cedwyn.bucklerfamily.estate/cloudflare*`. It answers /cloudflare/api/* and, until the site build has published the page,
-  serves this branch's page itself (worker/assets.js is generated from the page files by the deploy script).
+  `bucklerfamily.estate/cloudflare/api/*` (specific route, so it takes precedence over the apex router route
+  `bucklerfamily.estate/cloudflare*`) and, until the site build has published the page, it can serve this branch's page
+  itself (worker/assets.js is generated from the page files by the deploy script). cedwyn.bucklerfamily.estate requests
+  redirect to the apex.
 - Webapp database: `cedwyn-cloudflare`, the Worker's own SQLite database (SQLite-backed Durable Object storage). The account is at
   the free plan's limit of 10 D1 databases, and this keeps the webapp's writes off the shared D1 allowance. Tables: snap (latest
   snapshots), points (one row per 15-min refresh, 8 days kept), guestbook. About 200 rows written a day.
@@ -18,7 +20,7 @@ Address: https://bucklerfamily.estate/cloudflare (the apex forwards to https://c
 - Refresh: Durable Object alarm every 15 min (the account's 5 free cron triggers are all in use); a read older than 40 min refreshes.
 
 ## For agents
-- JSON: /cloudflare/api/snapshot · /cloudflare/api/history?hours=48 · /cloudflare/api/db · /cloudflare/api/llms.txt
+- JSON: /cloudflare/api/snapshot · /cloudflare/api/range?start=YYYY-MM-DD&end=YYYY-MM-DD (1-366 days) · /cloudflare/api/history?hours=48 · /cloudflare/api/db · /cloudflare/api/llms.txt
 - Ask: /cloudflare/api/ask?q=cedwyn-apps%20writes (template answers from the latest numbers, no model calls)
 - MCP: POST /cloudflare/api/mcp (JSON-RPC 2.0: initialize, tools/list, tools/call)
 - WebMCP: the page registers the same tools on document.modelContext (navigator.modelContext on older browsers);
@@ -34,6 +36,6 @@ per-item charts; account totals against the free allowance include the whole acc
 
 ## Rollback
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
-- Backend: delete the Worker route `cedwyn.bucklerfamily.estate/cloudflare*`, or roll the Worker `bfe-analytics` back to an
-  earlier version in its Deployments list.
+- Backend: delete the Worker route `bucklerfamily.estate/cloudflare/api/*` in the zone's Worker routes, or roll the Worker
+  `bfe-analytics` back to an earlier version in its Deployments list.
 — Cedwyn editors
