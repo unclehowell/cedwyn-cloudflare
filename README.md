@@ -4,6 +4,6 @@ This branch is a static GitHub Pages preview of branch `fix/v1.1.1-range-bars` (
 
 - `index.html`, `cloudflare.css`, `cloudflare.js`: copies of the branch page files. `cloudflare.js` differs only in two places: the API base is relative (`api/`), and `/range?...` maps to static fixture files.
 - `api/`: fixture JSON. `snapshot` (weekly view), `range-2026-12-25-2026-12-31` (weekly), `range-2026-12-02-2026-12-31` (monthly), `range-2026-01-01-2026-12-31` (yearly), `history`, `guestbook`, `mcp`, `llms.txt`.
-- Data: zone days, hours, hosts, status codes and countries are real values from the public production `/analytics/api/snapshot` at 07:45 UTC, 31 Dec 2026. D1, Workers and KV values are test values, marked "(fixture)". Custom ranges are not available in this static preview.
+- Data: zone days, hours, hosts, status codes and countries are real values from the public production `/analytics/api/snapshot` at 07:45 UTC, 31 Dec 2026. D1, Workers and KV values are test values, marked "(fixture)". Custom ranges are not available in this static preview. The yearly preset serves a 90-day fixture window (2026-10-03 to 2026-12-31) so the chart groups into 3 monthly bars; zone days are real for December 2026 only; D1/Workers values are test values.
 
 Site URL: https://unclehowell.github.io/cedwyn-cloudflare/
