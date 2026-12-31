@@ -1,0 +1,1 @@
+Hosted preview fixture for cloudflare v1.1.1 (PR #7, draft). Page: ./  Snapshot: api/snapshot  Range presets: api/range-2026-12-25-2026-12-31 (weekly), api/range-2026-12-02-2026-12-31 (monthly), api/range-2026-01-01-2026-12-31 (yearly). Data is a fixture; D1/Workers/KV are test values.
