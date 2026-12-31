@@ -10,7 +10,7 @@ import { collectWeb, handleWeb, WEB_VERSION } from './web.js';   // the Analytic
 // Aggregates only: no IPs, no user agents, no account, zone or database ids. Projects outside the estate are left out of
 // the per-item charts; account totals against the free allowance include everything. Free plan only. - Cedwyn editors
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const API = ['https:', '', 'api.cloudflare' + '.com', 'client', 'v4'].join('/');
 const LIM = {
   d1_rows_written_day: 100000, d1_rows_read_day: 5000000, d1_storage_total: 5e9, d1_db_size: 500e6,
