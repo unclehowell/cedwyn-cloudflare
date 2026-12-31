@@ -1,4 +1,4 @@
-/* cloudflare.js · webapp 43 of 59 · v1.0.0 · graphs only (inline SVG, no libraries) + WebMCP tools. - Cedwyn editors */
+/* cloudflare.js · webapp 43 of 59 · v1.1.1 · graphs only (inline SVG, no libraries) + WebMCP tools. - Cedwyn editors */
 /* Header: "43 of 59" in the header's own numbering slot (.ghf-v2-name small) until the area registry gives the slot; the
    header's third row stays hidden except for the shared Garden banner (same rule as Tithe H3 v0.1.1). */
 (function(){
@@ -26,7 +26,7 @@ d.addEventListener("ghf-lang-change",function(){setTimeout(both,0);});
 
 (function(){
 "use strict";
-var BASE=location.origin+"/cloudflare/api",W=360,NS="http://www.w3.org/2000/svg";
+var BASE=location.pathname.replace(/\/[^\/]*$/,"/")+"api",W=360,NS="http://www.w3.org/2000/svg";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function k(n){n=+n||0;var a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(1)+"B":a>=1e6?(n/1e6).toFixed(a>=1e7?0:1)+"M":a>=1e4?Math.round(n/1e3)+"k":a>=1e3?(n/1e3).toFixed(1)+"k":String(Math.round(n*10)/10);}
@@ -53,14 +53,17 @@ function hbars(id,rows,opt){opt=opt||{};if(!rows.length)return none(id);var two=
   else{o+='<rect class="'+ca+'" x="'+x0+'" y="'+(y+3)+'" width="'+aw+'" height="12" rx="2"/><text class="val" x="'+(W-2)+'" y="'+(y+13)+'" text-anchor="end">'+k(r.a)+'</text>';}});
  if(opt.max&&opt.max<=mx){var lx=x0+opt.max/mx*bw;o+='<line class="lim" x1="'+lx+'" x2="'+lx+'" y1="0" y2="'+h+'"/>';}
  $(id).innerHTML=(opt.key||"")+svg(h,o);}
-/* vertical bars with x labels; lim = allowance line */
+/* vertical bars with x labels; lim = allowance line, lims = one allowance per bar (date ranges) */
 function vbars(id,vals,labs,opt){opt=opt||{};if(!vals.length)return none(id);var h=150,top=14,bot=20,x0=34,cw=(W-x0)/vals.length,o="";
- var mx=Math.max.apply(null,vals.concat([opt.lim&&opt.showLim?opt.lim:0,1]));
+ var lims=opt.lims||null,extra=[opt.lim&&opt.showLim?opt.lim:0,1];
+ if(lims)extra=extra.concat(lims.map(function(x){return x||0;}));
+ var mx=Math.max.apply(null,vals.concat(extra));
  [0,0.5,1].forEach(function(f){var y=top+(1-f)*(h-top-bot);o+='<line class="ax" x1="'+x0+'" x2="'+W+'" y1="'+y+'" y2="'+y+'"/><text class="lab" x="'+(x0-3)+'" y="'+(y+4)+'" text-anchor="end">'+k(mx*f)+'</text>';});
- vals.forEach(function(v,i){var bh=v/mx*(h-top-bot),x=x0+i*cw+cw*0.12,c=opt.lim?cls(v/opt.lim*100):"b1";
-  o+='<rect class="'+c+'" x="'+x+'" y="'+(h-bot-bh)+'" width="'+Math.max(1,cw*0.76)+'" height="'+Math.max(v>0?1:0,bh)+'"><title>'+esc(labs[i])+": "+Math.round(v).toLocaleString("en-GB")+'</title></rect>';
+ vals.forEach(function(v,i){var bh=v/mx*(h-top-bot),x=x0+i*cw+cw*0.12,lv=lims?(lims[i]||0):opt.lim,c=lv?cls(v/lv*100):"b1";
+  o+='<rect class="'+c+'" x="'+x+'" y="'+(h-bot-bh)+'" width="'+Math.max(1,cw*0.76)+'" height="'+Math.max(v>0?1:0,bh)+'"><title>'+esc(labs[i])+": "+Math.round(v).toLocaleString("en-GB")+(lims&&lv?" / "+k(lv):"")+'</title></rect>';
   var every=Math.ceil(vals.length/8);if(i%every===0||i===vals.length-1)o+='<text class="lab" x="'+(x+cw*0.38)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(opt.short?opt.short(labs[i]):labs[i])+'</text>';});
  if(opt.lim&&opt.showLim){var ly=top+(1-opt.lim/mx)*(h-top-bot);o+='<line class="lim" x1="'+x0+'" x2="'+W+'" y1="'+ly+'" y2="'+ly+'"/><text class="lab" x="'+W+'" y="'+(ly-3)+'" text-anchor="end">'+k(opt.lim)+'</text>';}
+ if(lims)lims.forEach(function(lv,i){if(!lv||lv>mx)return;var x=x0+i*cw+cw*0.12,ly=top+(1-lv/mx)*(h-top-bot);o+='<line class="lim" x1="'+x+'" x2="'+(x+Math.max(1,cw*0.76))+'" y1="'+ly+'" y2="'+ly+'"/>';});
  $(id).innerHTML=svg(h,o);}
 /* line from the webapp database history */
 function line(id,pts,lim){if(pts.length<2)return none(id);var h=150,top=14,bot=20,x0=34,o="";
@@ -181,7 +184,7 @@ function initRange(){
   if(v==="custom")applyRange("custom",$("cf-start").value,$("cf-end").value);else applyRange(v);});
 }
 function gb(r){var tb=$("gb-rows");if(!tb||!r||!r.rows)return;var gn=$("gb-n");if(gn)gn.textContent="("+r.rows.length+")";tb.innerHTML=r.rows.slice(0,20).map(function(x){return"<tr><td>"+esc(x.version)+"</td><td>"+esc((x.at||"").slice(0,10))+"</td><td>"+esc(x.change)+"</td><td>"+esc(x.who)+"</td></tr>";}).join("");}
-function get(p){return fetch(BASE+p,{cache:"no-store"}).then(function(r){return r.json();});}
+function get(p){if(p.indexOf("/range?")===0){var q=new URLSearchParams(p.slice(p.indexOf("?")+1)),s=q.get("start"),e=q.get("end");p="/range-"+s+"-"+e;}return fetch(BASE+p,{cache:"no-store"}).then(function(r){return r.json();});}
 function load(){Promise.all([get("/snapshot"),get("/history?hours=24").catch(function(){return null;})]).then(function(a){if(a[0]&&a[0].d1){SNAP=a[0];HIST=a[1];draw(a[0],a[1]);initRange();}}).catch(function(e){$("cf-upd").textContent="unavailable";});
  get("/guestbook").then(gb).catch(function(){});}
 load();setInterval(load,5*60*1000);
