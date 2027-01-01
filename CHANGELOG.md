@@ -17,6 +17,21 @@ which keeps its own version `1.2.0`; nothing under `/cloudflare/` reports the An
 (Worker `bfe-analytics` from this release plus route `bucklerfamily.estate/cloudflare/api/*`) is part of the owner-approved
 release bundle and has not been done yet.
 
+WebMCP and MCP guardrails (no change to tool names or results):
+- tools are locked to this webapp's database: every `/cloudflare/api/*` call and every `cloudflare_*` tool reaches only the
+  `cedwyn-cloudflare` partition (`main`); the Analytics webapp's partition (`web`) is never reachable from here;
+- a tool call takes arguments only from that tool's `inputSchema` (`additionalProperties: false`): unknown tools, unknown
+  arguments (including any partition or database target), wrong types, missing required arguments and out-of-range `hours`
+  are rejected before any data is read;
+- the page registers only tools with the `cloudflare_` prefix, refuses any other tool name, and marks every tool except
+  `cloudflare_guestbook_sign` as read-only, non-destructive and not open-world.
+
+Hosted preview (draft, not production): the GitHub Pages copy is now built from the branch page files by
+`node preview/build.mjs` (`preview/build.mjs` + `preview/fixtures/`), with three documented shims only (relative API base,
+`/range?...` to fixture files, presets pinned to the fixture window ending 2026-12-31). No hand-edited preview copy.
+`tests/preview-build.test.mjs` fails the build if the preview JS differs from the branch JS by anything other than those
+three shims, or if a shim anchor moves.
+
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.
 Range charts and allowance meters use /cloudflare/api/range (1-366 days, cached 15 min); ranges over 62 days bucket

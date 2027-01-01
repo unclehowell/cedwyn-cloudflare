@@ -29,6 +29,10 @@ Address: https://bucklerfamily.estate/cloudflare (the apex forwards to https://c
   cloudflare_usage_history, cloudflare_ask, cloudflare_guestbook_read, cloudflare_guestbook_sign
 - Agent guest book (footer): log every change you make to this webapp with cloudflare_guestbook_sign or
   POST /cloudflare/api/guestbook {"who","change","version"} (plain text, no links, 280 characters, 30 a day).
+- Guardrails (v1.1.1): tools and arguments are checked against each tool's inputSchema; unknown tools, unknown
+  arguments (including any partition or database target), wrong types and out-of-range `hours` are rejected. The
+  Cloudflare tools and `/cloudflare/api/*` reach only the `cedwyn-cloudflare` partition (`main`); the Analytics webapp's
+  partition (`web`) is not reachable from here. The page registers only `cloudflare_*` tools and refuses other names.
 
 ## Privacy
 Aggregates only: no IPs, user agents, account, zone or database ids. Projects outside the estate are left out of the
@@ -38,7 +42,17 @@ per-item charts; account totals against the free allowance include the whole acc
 - API root: `GET /cloudflare/api/` returns the JSON index (200, no redirect). `/cloudflare/api` (no trailing slash) answers the same way. Unknown paths under `/cloudflare/api/` return JSON `404 {"error":"not found","see":"/cloudflare/api/"}`. The page URL `/cloudflare` redirects 301 to `/cloudflare/`.
 - Live status: the Worker route `bucklerfamily.estate/cloudflare/api/*` is not deployed yet, so on the apex `/cloudflare/api/*` returns the apex router's HTML 404 and the live v1.1.0 page cannot load its data. Deploying the route and the Worker is the owner-approved release step.
 - Version: the Cloudflare webapp reports `1.1.1` everywhere (`VERSION`, footer, asset query, `worker/index.js` `VERSION`, API JSON `version`, MCP `serverInfo`). The shared Worker `bfe-analytics` also serves the Analytics webapp (45 of 59), which keeps its own version `1.2.0`. The shared header/footer version comes from the site build and is not this webapp's version.
-- Tests: `node --test` runs `tests/vbars.test.mjs` against `cloudflare.js` with `tests/fixtures/range-weekly.json` (bar renderer, monthly bucket, allowance edge cases, tooltip rounding).
+- Tests: `node --test` runs `tests/vbars.test.mjs` (bar renderer, monthly bucket, allowance edge cases, tooltip rounding),
+  `tests/preview-build.test.mjs` (preview JS equals branch JS except the three shims) and `tests/webmcp-guardrails.test.mjs`
+  (argument checks, partition lock, page tool namespace).
+
+## Hosted preview (draft, not production)
+- URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
+- Build: `node preview/build.mjs` writes `_preview/` from the branch page files plus `preview/fixtures/`. The only changes
+  to the page files are three shims in `preview/build.mjs` (relative API base, `/range?...` mapped to fixture files, weekly/
+  monthly/yearly presets pinned to the fixture window ending 2026-12-31). `tests/preview-build.test.mjs` proves the built
+  `cloudflare.js` equals the branch file once the shims are removed, so the preview cannot drift. Custom ranges and live
+  WebMCP tool calls need the deployed Worker and are not available in the static preview.
 
 ## Rollback
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
