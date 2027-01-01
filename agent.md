@@ -25,15 +25,22 @@ Every change goes in the same PR with all of these:
 ## Preview and deploy
 - The GitHub Pages mirror (https://unclehowell.github.io/cedwyn-cloudflare/) is review evidence only,
   built from test fixtures; it is not production.
-- The Cloudflare preview is a separate preview Worker or Pages project for the pending PR: `workers.dev` or
-  `pages.dev` only, with no route, no custom domain and no production bindings. Rollback is to delete that preview
-  Worker/Pages project.
-- If the account is at its Workers or Pages project limit, stop and report the blocker. Ask the owner/Muse for a
-  slot or an authorised project to reuse. Never delete another project's preview.
+- The Cloudflare preview uses the existing Cloudflare Pages project that already serves `/cloudflare/`
+  (`cedwyn`, production branch `site`) for a non-production Direct Upload preview deployment of the pending PR.
+  Do not create a new Worker/Pages project or free account slots. The preview lives on `*.pages.dev` only, with no
+  route, no custom domain and no production bindings changed. Production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`
+  (v1.1.0) stays untouched.
+- Current PR #7 preview (verified externally rendered, 1 Jan 2027):
+  https://0ecca579.cedwyn-274.pages.dev/cloudflare/ — deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`,
+  branch `fix/v1.1.1-range-bars`, commit `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`, environment `preview`.
+  It renders v1.1.1 with the range bars and the weekly/monthly/yearly static fixtures; all data is a test fixture.
+- If no existing Pages project serves `/cloudflare/`, state the exact project evidence and wait for the owner decision.
+  Never delete another project's preview.
 - The Cloudflare preview goes to the owner before deploy. The apex deploy is owner-gated.
 - One owner bundle, presented through the collaboration channel: deploy Worker `bfe-analytics`, add route
   `bucklerfamily.estate/cloudflare/api/*`, publish the page, verify on the apex and on the mirror.
-- No URL is reported as live until it is live and rendered on the apex and the mirror.
+- No URL is reported as live until it is live and rendered on the apex and the mirror. A preview URL is relayed only
+  after external rendered verification on its pages.dev host; it is not live production.
 - The mirror preview may meet gate 1 for review while the apex is blocked; it does not replace the apex gate.
 
 ## Release and merge
@@ -49,8 +56,11 @@ Every change goes in the same PR with all of these:
   revert), then rebuild.
 - Preview: the gh-pages branch holds only the static review copy; nothing in production reads it, so it needs no
   rollback. To withdraw it, revert the `gh-pages` branch to its previous commit.
-- Cloudflare preview: delete the separate preview Worker/Pages project (for this PR, `cedwyn-cloudflare-pr7-preview`
-  when used). This removes the preview only; no production route, domain or Worker is touched.
+- Cloudflare preview: delete the preview deployment only, from existing project `cedwyn` (Cloudflare dashboard
+  Workers & Pages → cedwyn → Deployments → delete deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`, or API
+  `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/0ecca579-bee0-424f-9c32-9e844ef78c37`). This removes
+  the preview only; the project, production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`, domain, route and
+  Worker are untouched.
 - After rollback, report to Muse with the exact state seen on the apex and the mirror.
 
 ## Collaboration channel
