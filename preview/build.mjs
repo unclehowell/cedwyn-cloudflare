@@ -24,7 +24,7 @@ export const PREVIEW_SHIMS = [
 
 const BANNER = '<div id="lp-banner" style="background:#7a1f1f;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center">HOSTED PREVIEW · branch fix/v1.1.1-range-bars (PR #7, draft, unmerged) · static GitHub Pages copy built by preview/build.mjs · all data is a test fixture, not production</div>';
 
-function once(text, anchor, label) {
+export function once(text, anchor, label) {
   const n = text.split(anchor).length - 1;
   if (n !== 1) throw new Error('preview build: anchor for ' + label + ' occurs ' + n + ' times in branch file (expected 1)');
   return anchor;
