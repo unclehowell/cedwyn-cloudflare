@@ -189,13 +189,17 @@ function load(){Promise.all([get("/snapshot"),get("/history?hours=24").catch(fun
  get("/guestbook").then(gb).catch(function(){});}
 load();setInterval(load,5*60*1000);
 
-/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy) */
-var TOOLS=null;
-function call(name,args){return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
+/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy).
+   Guardrails: only this webapp's own tools (cloudflare_* prefix) are accepted and registered; the page refuses any
+   other name, sends no partition or database target, and marks every tool except the guest book sign as read-only. */
+var TOOLS=null,NS_PREFIX="cloudflare_";
+function call(name,args){if(!TOOLS||TOOLS.indexOf(name)<0)return Promise.reject(new Error("unknown tool: "+String(name).slice(0,80)));if(args!=null&&(typeof args!=="object"||Array.isArray(args)))return Promise.reject(new Error("arguments must be an object"));return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
 function mc(){if(document.modelContext&&typeof document.modelContext.registerTool==="function")return document.modelContext;if(navigator.modelContext&&typeof navigator.modelContext.registerTool==="function")return navigator.modelContext;return null;}
-fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){TOOLS=j.tools||[];
- var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.map(function(t){return t.name;}),run:call,endpoint:BASE+"/mcp",registered:done};
- if(!ctx)return;TOOLS.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false},
+fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+ var raw=((j&&j.tools)||[]).filter(function(t){return t&&typeof t.name==="string"&&t.name.indexOf(NS_PREFIX)===0&&typeof t.description==="string"&&t.inputSchema&&typeof t.inputSchema==="object";});
+ TOOLS=raw.map(function(t){return t.name;});
+ var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.slice(),run:call,endpoint:BASE+"/mcp",registered:done};
+ if(!ctx)return;raw.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false,idempotentHint:t.name!=="cloudflare_guestbook_sign",openWorldHint:false},
   execute:function(input){return call(t.name,input||{}).then(function(r){return{content:[{type:"text",text:JSON.stringify(r)}]};},function(e){return{content:[{type:"text",text:String(e.message||e)}],isError:true};});}});
   if(p&&p.then)p.then(function(){done.push(t.name);},function(){});else done.push(t.name);}catch(e){}});
 }).catch(function(){});
