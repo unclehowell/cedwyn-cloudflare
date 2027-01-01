@@ -49,7 +49,13 @@ per-item charts; account totals against the free allowance include the whole acc
   anchor check) and `tests/webmcp-guardrails.test.mjs` (argument checks, partition lock, page tool namespace).
 
 ## Hosted preview (draft, not production)
-- URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
+- GitHub Pages URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
+- Cloudflare Pages preview URL (PR #7, non-production; no new project, production untouched):
+  https://0ecca579.cedwyn-274.pages.dev/cloudflare/ — existing project `cedwyn`, deployment
+  `0ecca579-bee0-424f-9c32-9e844ef78c37`, environment `preview`, branch `fix/v1.1.1-range-bars`, commit
+  `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`. Verified externally rendered on 1 Jan 2027: v1.1.1 footer, weekly and
+  yearly range bars rendered from the static fixtures. All values are test values; custom ranges and live WebMCP
+  tool calls need the deployed Worker.
 - Build: `node preview/build.mjs` writes `_preview/` from the branch page files plus fixtures written by
   `preview/make-fixtures.mjs` (all test values). The only changes
   to the page files are three shims in `preview/build.mjs` (relative API base, `/range?...` mapped to fixture files, weekly/
@@ -63,9 +69,10 @@ per-item charts; account totals against the free allowance include the whole acc
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
 - Preview: the `gh-pages` branch holds only the static review copy; nothing in production reads it. To withdraw it,
   revert `gh-pages` to its previous commit.
-- Cloudflare preview: the separate preview Worker/Pages project for this PR (`cedwyn-cloudflare-pr7-preview` when used;
-  `workers.dev`/`pages.dev` only, no route or custom domain). To withdraw it, delete that preview Worker/Pages project.
-  If account limits block preview setup, report the blocker; never delete another project's preview.
+- Cloudflare preview: delete the preview deployment only from existing project `cedwyn` (deployment
+  `0ecca579-bee0-424f-9c32-9e844ef78c37`; Cloudflare dashboard or API `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/0ecca579-bee0-424f-9c32-9e844ef78c37`).
+  This removes the preview only; the project, production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b` (v1.1.0),
+  domain, route and Worker are untouched. Never create a new Worker/Pages project or delete another project's preview.
 - After any rollback, verify the apex and the mirror and report the state seen.
 - Agent rules and the rigid SOP: [agent.md](agent.md).
 — Cedwyn editors
