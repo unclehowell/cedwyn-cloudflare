@@ -1,605 +1,327 @@
 {
-"schema": "cedwyn-cloudflare/1",
-"webapp": "cloudflare",
-"slot": "43 of 59",
-"version": "1.1.1",
-"generated_at": "2026-12-31T07:45:20Z",
-"source": "HOSTED PREVIEW FIXTURE (GitHub Pages copy of branch fix/v1.1.1-range-bars). Zone values from production /analytics/api/snapshot 2026-12-31 07:45 UTC; D1/Workers/KV are test values, not production.",
-"day_boundary": "UTC midnight",
-"scope": "Local preview fixture: not production data for D1/Workers/KV.",
-"today": "2026-12-31",
-"yesterday": "2026-12-30",
-"days": [
-"2026-12-24",
-"2026-12-25",
-"2026-12-26",
-"2026-12-27",
-"2026-12-28",
-"2026-12-29",
-"2026-12-30",
-"2026-12-31"
-],
-"hours": [
-"2026-12-29T08:00:00Z",
-"2026-12-29T09:00:00Z",
-"2026-12-29T10:00:00Z",
-"2026-12-29T11:00:00Z",
-"2026-12-29T12:00:00Z",
-"2026-12-29T13:00:00Z",
-"2026-12-29T14:00:00Z",
-"2026-12-29T15:00:00Z",
-"2026-12-29T16:00:00Z",
-"2026-12-29T17:00:00Z",
-"2026-12-29T18:00:00Z",
-"2026-12-29T19:00:00Z",
-"2026-12-29T20:00:00Z",
-"2026-12-29T21:00:00Z",
-"2026-12-29T22:00:00Z",
-"2026-12-29T23:00:00Z",
-"2026-12-30T00:00:00Z",
-"2026-12-30T01:00:00Z",
-"2026-12-30T02:00:00Z",
-"2026-12-30T03:00:00Z",
-"2026-12-30T04:00:00Z",
-"2026-12-30T05:00:00Z",
-"2026-12-30T06:00:00Z",
-"2026-12-30T07:00:00Z",
-"2026-12-30T08:00:00Z",
-"2026-12-30T09:00:00Z",
-"2026-12-30T10:00:00Z",
-"2026-12-30T11:00:00Z",
-"2026-12-30T12:00:00Z",
-"2026-12-30T13:00:00Z",
-"2026-12-30T14:00:00Z",
-"2026-12-30T15:00:00Z",
-"2026-12-30T16:00:00Z",
-"2026-12-30T17:00:00Z",
-"2026-12-30T18:00:00Z",
-"2026-12-30T19:00:00Z",
-"2026-12-30T20:00:00Z",
-"2026-12-30T21:00:00Z",
-"2026-12-30T22:00:00Z",
-"2026-12-30T23:00:00Z",
-"2026-12-31T00:00:00Z",
-"2026-12-31T01:00:00Z",
-"2026-12-31T02:00:00Z",
-"2026-12-31T03:00:00Z",
-"2026-12-31T04:00:00Z",
-"2026-12-31T05:00:00Z",
-"2026-12-31T06:00:00Z",
-"2026-12-31T07:00:00Z"
-],
-"allowances": {
-"d1_rows_written_day": 100000,
-"d1_rows_read_day": 5000000,
-"d1_storage_total": 5000000000.0,
-"d1_db_size": 500000000.0,
-"workers_requests_day": 100000,
-"kv_reads_day": 100000,
-"kv_writes_day": 1000,
-"kv_deletes_day": 1000,
-"kv_lists_day": 1000
-},
-"allowances_source": "Cloudflare docs, read 2 Nov 2026 (unchanged)",
-"d1": {
-"databases": [
-{
-"name": "cedwyn-apps (fixture)",
-"size_bytes": 182000000.0,
-"today": {
-"rowsRead": 820000,
-"rowsWritten": 31000,
-"readQueries": 0,
-"writeQueries": 0
-},
-"yesterday": {
-"rowsRead": 911000,
-"rowsWritten": 52000,
-"readQueries": 0,
-"writeQueries": 0
-},
-"written_by_day": [
-42000,
-61000,
-88000,
-74000,
-96500,
-99000,
-52000,
-31000
-],
-"read_by_day": [
-840000,
-1220000,
-1760000,
-1480000,
-1930000,
-1980000,
-1040000,
-620000
-]
-},
-{
-"name": "cedwyn-cloudflare (fixture)",
-"size_bytes": 61000000.0,
-"today": {
-"rowsRead": 124000,
-"rowsWritten": 31000,
-"readQueries": 0,
-"writeQueries": 0
-},
-"yesterday": {
-"rowsRead": 131000,
-"rowsWritten": 52000,
-"readQueries": 0,
-"writeQueries": 0
-},
-"written_by_day": [
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0
-],
-"read_by_day": [
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0
-]
-}
-],
-"totals": {
-"today": {
-"rowsWritten": 31000,
-"rowsRead": 944000
-},
-"yesterday": {
-"rowsWritten": 52000,
-"rowsRead": 1042000
-}
-},
-"written_by_day": [
-42000,
-61000,
-88000,
-74000,
-96500,
-99000,
-52000,
-31000
-],
-"read_by_day": [
-840000,
-1220000,
-1760000,
-1480000,
-1930000,
-1980000,
-1040000,
-620000
-],
-"written_by_hour": [
-0,
-1500,
-3000,
-4500,
-6000,
-7500,
-9000,
-10500,
-12000,
-13500,
-15000,
-16500,
-18000,
-19500,
-21000,
-1500,
-1500,
-1500,
-1500,
-1500,
-1500,
-1500,
-33000,
-34500,
-36000,
-37500,
-39000,
-40500,
-42000,
-43500,
-45000,
-46500,
-48000,
-49500,
-51000,
-52500,
-54000,
-55500,
-57000,
-1500,
-1500,
-1500,
-1500,
-1500,
-1500,
-1500,
-69000,
-70500
-],
-"peak_hour_48h": {
-"hour": "2026-12-31T06:00:00Z",
-"db": "cedwyn-apps (fixture)",
-"rows": 24000
-},
-"storage_total_bytes": 243000000.0
-},
-"workers": {
-"scripts": [
-{
-"name": "bfe-analytics (fixture)",
-"today": {
-"requests": 22000,
-"errors": 1,
-"subrequests": 0,
-"cpu_p50_ms": 2.1,
-"cpu_p99_ms": 8.4
-},
-"yesterday": {
-"requests": 44000,
-"errors": 0,
-"subrequests": 0,
-"cpu_p50_ms": 1.9,
-"cpu_p99_ms": 7.2
-},
-"requests_by_day": [
-51000,
-63000,
-82000,
-84000,
-97000,
-99000,
-44000,
-22000
-]
-},
-{
-"name": "bfe-apex-router (fixture)",
-"today": {
-"requests": 0,
-"errors": 0,
-"subrequests": 0,
-"cpu_p50_ms": 0,
-"cpu_p99_ms": 0
-},
-"yesterday": {
-"requests": 0,
-"errors": 0,
-"subrequests": 0,
-"cpu_p50_ms": 0,
-"cpu_p99_ms": 0
-},
-"requests_by_day": [
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0
-]
-}
-],
-"totals": {
-"today": 22000,
-"yesterday": 44000,
-"errors_today": 1,
-"errors_yesterday": 0
-},
-"requests_by_day": [
-51000,
-63000,
-82000,
-84000,
-97000,
-99000,
-44000,
-22000
-]
-},
-"kv": {
-"today": {
-"read": 1200,
-"write": 45,
-"delete": 2,
-"list": 10
-},
-"yesterday": {
-"read": 1500,
-"write": 60,
-"delete": 3,
-"list": 12
-}
-},
-"r2": {},
-"zone": {
-"name": "bucklerfamily.estate",
-"days": [
-{
-"date": "2026-12-24",
-"requests": 247333,
-"bytes": 6863300000.0,
-"cached": 0,
-"threats": 8221,
-"page_views": 38844,
-"uniques": 13709
-},
-{
-"date": "2026-12-25",
-"requests": 220701,
-"bytes": 6011100000.0,
-"cached": 0,
-"threats": 4369,
-"page_views": 40473,
-"uniques": 12230
-},
-{
-"date": "2026-12-26",
-"requests": 246322,
-"bytes": 6798400000.0,
-"cached": 0,
-"threats": 11899,
-"page_views": 51609,
-"uniques": 20215
-},
-{
-"date": "2026-12-27",
-"requests": 299714,
-"bytes": 6909500000.0,
-"cached": 0,
-"threats": 12777,
-"page_views": 72797,
-"uniques": 15416
-},
-{
-"date": "2026-12-28",
-"requests": 222239,
-"bytes": 6038900000.0,
-"cached": 0,
-"threats": 17608,
-"page_views": 34051,
-"uniques": 15626
-},
-{
-"date": "2026-12-29",
-"requests": 287271,
-"bytes": 8191600000.0,
-"cached": 0,
-"threats": 5746,
-"page_views": 47614,
-"uniques": 12679
-},
-{
-"date": "2026-12-30",
-"requests": 211799,
-"bytes": 5246600000.0,
-"cached": 0,
-"threats": 16471,
-"page_views": 39605,
-"uniques": 11064
-},
-{
-"date": "2026-12-31",
-"requests": 62665,
-"bytes": 0.0,
-"cached": 0,
-"threats": 0,
-"page_views": 8614,
-"uniques": 5840
-}
-],
-"yesterday_countries": [
-[
-"US",
-1119422
-],
-[
-"CN",
-118766
-],
-[
-"HK",
-58184
-],
-[
-"GB",
-57868
-],
-[
-"NL",
-46583
-],
-[
-"SG",
-41902
-],
-[
-"BE",
-27840
-],
-[
-"FR",
-26560
-],
-[
-"DE",
-22346
-],
-[
-"FI",
-16820
-]
-],
-"yesterday_status": [
-[
-200,
-826243
-],
-[
-403,
-209185
-],
-[
-404,
-160463
-],
-[
-301,
-155786
-],
-[
-302,
-81493
-],
-[
-304,
-44492
-],
-[
-308,
-30152
-],
-[
-405,
-12189
-]
-],
-"last24h_hosts": [
-{
-"host": "bucklerfamily.estate",
-"requests": 30366,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "docs.bucklerfamily.estate",
-"requests": 22321,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "cedwyn.bucklerfamily.estate",
-"requests": 6814,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "fb-datro.bucklerfamily.estate",
-"requests": 6751,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "research.bucklerfamily.estate",
-"requests": 4250,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "www.bucklerfamily.estate",
-"requests": 2818,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "world-datro.bucklerfamily.estate",
-"requests": 948,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "qa.bucklerfamily.estate",
-"requests": 886,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "gh-pages-datro.bucklerfamily.estate",
-"requests": 785,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "wayback-img-datro.bucklerfamily.estate",
-"requests": 568,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "wayback-video-datro.bucklerfamily.estate",
-"requests": 559,
-"bytes": 0,
-"visits": 0
-},
-{
-"host": "academy.bucklerfamily.estate",
-"requests": 551,
-"bytes": 0,
-"visits": 0
-}
-],
-"last24h_top_pages": [
-{
-"host": "bucklerfamily.estate",
-"path": "/",
-"views": 30366
-},
-{
-"host": "docs",
-"path": "/",
-"views": 22321
-},
-{
-"host": "cedwyn",
-"path": "/",
-"views": 6814
-},
-{
-"host": "fb-datro",
-"path": "/",
-"views": 6751
-},
-{
-"host": "research",
-"path": "/",
-"views": 4250
-},
-{
-"host": "www",
-"path": "/",
-"views": 2818
-},
-{
-"host": "world-datro",
-"path": "/",
-"views": 948
-},
-{
-"host": "qa",
-"path": "/",
-"views": 886
-}
-]
-},
-"pages": []
+ "schema": "cedwyn-cloudflare/1",
+ "webapp": "cloudflare",
+ "slot": "43 of 59",
+ "version": "1.1.1",
+ "generated_at": "2026-12-31T07:45:20Z",
+ "source": "HOSTED PREVIEW FIXTURE (GitHub Pages copy of branch fix/v1.1.1-range-bars). All values are test values for layout checks; not production data.",
+ "day_boundary": "UTC midnight",
+ "scope": "Hosted preview fixture: test values only.",
+ "today": "2026-12-31",
+ "yesterday": "2026-12-30",
+ "days": [
+  "2026-12-24",
+  "2026-12-25",
+  "2026-12-26",
+  "2026-12-27",
+  "2026-12-28",
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "hours": [
+  "2026-12-30T16:00:00Z",
+  "2026-12-30T17:00:00Z",
+  "2026-12-30T18:00:00Z",
+  "2026-12-30T19:00:00Z",
+  "2026-12-30T20:00:00Z",
+  "2026-12-30T21:00:00Z",
+  "2026-12-30T22:00:00Z",
+  "2026-12-30T23:00:00Z",
+  "2026-12-31T00:00:00Z",
+  "2026-12-31T01:00:00Z",
+  "2026-12-31T02:00:00Z",
+  "2026-12-31T03:00:00Z",
+  "2026-12-31T04:00:00Z",
+  "2026-12-31T05:00:00Z",
+  "2026-12-31T06:00:00Z",
+  "2026-12-31T07:00:00Z"
+ ],
+ "allowances": {
+  "d1_rows_written_day": 100000,
+  "d1_rows_read_day": 5000000,
+  "d1_storage_total": 5000000000,
+  "d1_db_size": 500000000,
+  "workers_requests_day": 100000,
+  "kv_reads_day": 100000,
+  "kv_writes_day": 1000,
+  "kv_deletes_day": 1000,
+  "kv_lists_day": 1000
+ },
+ "allowances_source": "Cloudflare free plan allowances (fixture copy).",
+ "d1": {
+  "databases": [
+   {
+    "name": "cedwyn-apps (fixture)",
+    "size_bytes": 42000000,
+    "today": {
+     "rowsWritten": 62000,
+     "rowsRead": 1100000,
+     "readQueries": 5000,
+     "writeQueries": 800
+    },
+    "yesterday": {
+     "rowsWritten": 21000,
+     "rowsRead": 700000,
+     "readQueries": 4000,
+     "writeQueries": 600
+    },
+    "written_by_day": [
+     31000,
+     21000,
+     42000,
+     61000,
+     88000,
+     74000,
+     96500,
+     62000
+    ],
+    "read_by_day": [
+     620000,
+     420000,
+     840000,
+     1220000,
+     1760000,
+     1480000,
+     1930000,
+     1240000
+    ]
+   }
+  ],
+  "totals": {
+   "today": {
+    "rowsWritten": 62000,
+    "rowsRead": 1100000
+   },
+   "yesterday": {
+    "rowsWritten": 21000,
+    "rowsRead": 700000
+   }
+  },
+  "written_by_day": [
+   31000,
+   21000,
+   42000,
+   61000,
+   88000,
+   74000,
+   96500,
+   62000
+  ],
+  "read_by_day": [
+   620000,
+   420000,
+   840000,
+   1220000,
+   1760000,
+   1480000,
+   1930000,
+   1240000
+  ],
+  "written_by_hour": [
+   1000,
+   1500,
+   2000,
+   2500,
+   3000,
+   3500,
+   4000,
+   4500,
+   5000,
+   5500,
+   6000,
+   6500,
+   7000,
+   7500,
+   8000,
+   8500
+  ],
+  "peak_hour_48h": {
+   "hour": "2026-12-31T06:00:00Z",
+   "db": "cedwyn-apps (fixture)",
+   "rows": 5200
+  },
+  "storage_total_bytes": 42000000
+ },
+ "workers": {
+  "scripts": [
+   {
+    "name": "bfe-analytics (fixture)",
+    "today": {
+     "requests": 60000,
+     "errors": 0,
+     "subrequests": 100,
+     "cpu_p50_ms": 2.1,
+     "cpu_p99_ms": 8.4
+    },
+    "yesterday": {
+     "requests": 84000,
+     "errors": 1,
+     "subrequests": 120,
+     "cpu_p50_ms": 2.2,
+     "cpu_p99_ms": 9.1
+    },
+    "requests_by_day": [
+     44000,
+     84000,
+     51000,
+     63000,
+     82000,
+     84000,
+     97000,
+     60000
+    ]
+   }
+  ],
+  "totals": {
+   "today": 60000,
+   "yesterday": 84000,
+   "errors_today": 0,
+   "errors_yesterday": 1
+  },
+  "requests_by_day": [
+   44000,
+   84000,
+   51000,
+   63000,
+   82000,
+   84000,
+   97000,
+   60000
+  ]
+ },
+ "kv": {
+  "today": {
+   "read": 700,
+   "write": 27,
+   "delete": 1,
+   "list": 6
+  },
+  "yesterday": {
+   "read": 800,
+   "write": 30,
+   "delete": 2,
+   "list": 5
+  }
+ },
+ "r2": {},
+ "zone": {
+  "name": "bucklerfamily.estate",
+  "days": [
+   {
+    "date": "2026-12-24",
+    "requests": 100000,
+    "bytes": 4000000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 30000,
+    "uniques": 10000
+   },
+   {
+    "date": "2026-12-25",
+    "requests": 109000,
+    "bytes": 4100000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 31000,
+    "uniques": 10300
+   },
+   {
+    "date": "2026-12-26",
+    "requests": 118000,
+    "bytes": 4200000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 32000,
+    "uniques": 10600
+   },
+   {
+    "date": "2026-12-27",
+    "requests": 127000,
+    "bytes": 4300000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 33000,
+    "uniques": 10900
+   },
+   {
+    "date": "2026-12-28",
+    "requests": 136000,
+    "bytes": 4400000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 34000,
+    "uniques": 11200
+   },
+   {
+    "date": "2026-12-29",
+    "requests": 145000,
+    "bytes": 4500000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 35000,
+    "uniques": 11500
+   },
+   {
+    "date": "2026-12-30",
+    "requests": 154000,
+    "bytes": 4600000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 36000,
+    "uniques": 11800
+   },
+   {
+    "date": "2026-12-31",
+    "requests": 163000,
+    "bytes": 4700000000,
+    "cached": 3000000000,
+    "threats": 0,
+    "page_views": 37000,
+    "uniques": 12100
+   }
+  ],
+  "yesterday_countries": [
+   [
+    "GB",
+    9000
+   ],
+   [
+    "US",
+    2000
+   ]
+  ],
+  "yesterday_status": [
+   [
+    200,
+    95000
+   ],
+   [
+    404,
+    300
+   ]
+  ],
+  "last24h_hosts": [
+   {
+    "host": "bucklerfamily.estate",
+    "requests": 50000,
+    "bytes": 1000000000,
+    "visits": 12000
+   },
+   {
+    "host": "cedwyn.bucklerfamily.estate",
+    "requests": 10000,
+    "bytes": 200000000,
+    "visits": 3000
+   }
+  ],
+  "last24h_top_pages": [
+   {
+    "host": "bucklerfamily.estate",
+    "path": "/",
+    "views": 4000
+   }
+  ]
+ },
+ "pages": []
 }
