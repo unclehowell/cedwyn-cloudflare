@@ -20,6 +20,8 @@ Address: https://bucklerfamily.estate/cloudflare (the apex forwards to https://c
 - Refresh: Durable Object alarm every 15 min (the account's 5 free cron triggers are all in use); a read older than 40 min refreshes.
 
 ## For agents
+- Read [agent.md](agent.md) first: the rigid SOP for this repo (one pending PR, same-PR notes, preview evidence only,
+  owner-gated deploy and rollback, +0.0.1 re-release after merge, 4h-idle auto-merge rule).
 - JSON: /cloudflare/api/snapshot · /cloudflare/api/range?start=YYYY-MM-DD&end=YYYY-MM-DD (1-366 days) · /cloudflare/api/history?hours=48 · /cloudflare/api/db · /cloudflare/api/llms.txt
 - Ask: /cloudflare/api/ask?q=cedwyn-apps%20writes (template answers from the latest numbers, no model calls)
 - MCP: POST /cloudflare/api/mcp (JSON-RPC 2.0: initialize, tools/list, tools/call)
@@ -43,8 +45,8 @@ per-item charts; account totals against the free allowance include the whole acc
 - Live status: the Worker route `bucklerfamily.estate/cloudflare/api/*` is not deployed yet, so on the apex `/cloudflare/api/*` returns the apex router's HTML 404 and the live v1.1.0 page cannot load its data. Deploying the route and the Worker is the owner-approved release step.
 - Version: the Cloudflare webapp reports `1.1.1` everywhere (`VERSION`, footer, asset query, `worker/index.js` `VERSION`, API JSON `version`, MCP `serverInfo`). The shared Worker `bfe-analytics` also serves the Analytics webapp (45 of 59), which keeps its own version `1.2.0`. The shared header/footer version comes from the site build and is not this webapp's version.
 - Tests: `node --test` runs `tests/vbars.test.mjs` (bar renderer, monthly bucket, allowance edge cases, tooltip rounding),
-  `tests/preview-build.test.mjs` (preview JS equals branch JS except the three shims) and `tests/webmcp-guardrails.test.mjs`
-  (argument checks, partition lock, page tool namespace).
+  `tests/preview-build.test.mjs` (preview JS equals branch JS except the three shims, fixture window and version checks,
+  anchor check) and `tests/webmcp-guardrails.test.mjs` (argument checks, partition lock, page tool namespace).
 
 ## Hosted preview (draft, not production)
 - URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
@@ -56,7 +58,11 @@ per-item charts; account totals against the free allowance include the whole acc
   WebMCP tool calls need the deployed Worker and are not available in the static preview.
 
 ## Rollback
+- Backend: delete the Worker route `bucklerfamily.estate/cloudflare/api/*` from the zone's Worker routes, and/or
+  roll Worker `bfe-analytics` back to the previous deployed version (v1.0.3) in its Deployments list.
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
-- Backend: delete the Worker route `bucklerfamily.estate/cloudflare/api/*` in the zone's Worker routes, or roll the Worker
-  `bfe-analytics` back to an earlier version in its Deployments list.
+- Preview: the `gh-pages` branch holds only the static review copy; nothing in production reads it. To withdraw it,
+  revert `gh-pages` to its previous commit.
+- After any rollback, verify the apex and the mirror and report the state seen.
+- Agent rules and the rigid SOP: [agent.md](agent.md).
 — Cedwyn editors

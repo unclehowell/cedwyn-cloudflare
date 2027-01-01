@@ -30,7 +30,10 @@ Hosted preview (draft, not production): the GitHub Pages copy is now built from 
 `node preview/build.mjs` (`preview/build.mjs` + `preview/make-fixtures.mjs`), with three documented shims only (relative API base,
 `/range?...` to fixture files, presets pinned to the fixture window ending 2026-12-31). No hand-edited preview copy.
 `tests/preview-build.test.mjs` fails the build if the preview JS differs from the branch JS by anything other than those
-three shims, or if a shim anchor moves.
+three shims; the anchor check is unit-tested directly.
+
+Repo notes: `agent.md` added with the agent SOP (one pending PR, same-PR changelog/readme/agent.md/rollback, preview as
+review evidence only, owner-gated apex deploy and rollback, +0.0.1 re-release after merge); `README.md` points to it.
 
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.
