@@ -1,11 +1,12 @@
 // Hosted preview build for branch fix/v1.1.1-range-bars (PR #7, draft, unmerged).
 // Run: node preview/build.mjs [outDir]   (default: _preview)
-// The GitHub Pages preview is generated from the branch page files plus preview/fixtures.
+// The GitHub Pages preview is generated from the branch page files plus the fixtures from preview/make-fixtures.mjs.
 // The only changes made to the page files are the three PREVIEW_SHIMS below; everything else is a byte copy.
 // tests/preview-build.test.mjs checks that the built cloudflare.js equals the branch file once the shims are removed.
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeFixtures } from './make-fixtures.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW_END = '2026-12-31';   // fixtures end on this date, so the presets are pinned to it
@@ -21,7 +22,7 @@ export const PREVIEW_SHIMS = [
    'var end=new Date(Date.UTC(2026,11,31)),days=name==="yearly"?365:name==="monthly"?30:7;'],
 ];
 
-const BANNER = '<div id="lp-banner" style="background:#7a1f1f;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center">HOSTED PREVIEW · branch fix/v1.1.1-range-bars (PR #7, draft, unmerged) · static GitHub Pages copy built by preview/build.mjs · data is a fixture: zone values from the production analytics snapshot, D1/Workers/KV are test values · not production</div>';
+const BANNER = '<div id="lp-banner" style="background:#7a1f1f;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center">HOSTED PREVIEW · branch fix/v1.1.1-range-bars (PR #7, draft, unmerged) · static GitHub Pages copy built by preview/build.mjs · all data is a test fixture, not production</div>';
 
 function once(text, anchor, label) {
   const n = text.split(anchor).length - 1;
@@ -60,7 +61,7 @@ export function buildPreview(outDir) {
   writeFileSync(join(outDir, 'cloudflare.js'), pjs);
   writeFileSync(join(outDir, 'index.html'), html);
   writeFileSync(join(outDir, 'cloudflare.css'), css);
-  cpSync(join(root, 'preview', 'fixtures'), join(outDir, 'api'), { recursive: true });
+  writeFixtures(join(outDir, 'api'));
   for (const r of PREVIEW_RANGES) {
     const name = 'range-' + r.replace('..', '-');
     const f = JSON.parse(readFileSync(join(outDir, 'api', name), 'utf8'));
@@ -76,8 +77,8 @@ export function buildPreview(outDir) {
 Generated from branch \`fix/v1.1.1-range-bars\` (PR #7, draft, unmerged) by \`node preview/build.mjs\`. It is not production and not deployed to any Worker.
 
 - \`index.html\`, \`cloudflare.css\`, \`cloudflare.js\`: copies of the branch page files. \`cloudflare.js\` differs only in the three shims in \`preview/build.mjs\`: relative API base, \`/range?...\` mapped to fixture files, and the weekly/monthly/yearly presets pinned to the fixture window ending ${PREVIEW_END}.
-- \`api/\`: fixtures from \`preview/fixtures\`: snapshot, range fixtures for the three presets, history, guestbook, mcp, llms.txt, index.
-- Data: zone days, hours, hosts, status codes and countries are real values from the public production \`/analytics/api/snapshot\` at 07:45 UTC, 31 Dec 2026. D1, Workers and KV values are test values, marked "(fixture)". Custom ranges and live WebMCP tool calls need the deployed Worker and are not available in this static preview. The yearly preset serves a 90-day fixture window (2026-10-03 to 2026-12-31) so the chart groups into 3 monthly bars.
+- \`api/\`: fixtures written by \`preview/make-fixtures.mjs\`: snapshot, range fixtures for the three presets, history, guestbook, mcp, llms.txt, index.
+- Data: all values are test values for layout checks, marked "(fixture)"; they are not production data. Custom ranges and live WebMCP tool calls need the deployed Worker and are not available in this static preview. The yearly preset serves a 90-day fixture window (2026-10-03 to 2026-12-31) so the chart groups into 3 monthly bars.
 
 Site URL: https://unclehowell.github.io/cedwyn-cloudflare/
 `);

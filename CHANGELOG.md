@@ -27,7 +27,7 @@ WebMCP and MCP guardrails (no change to tool names or results):
   `cloudflare_guestbook_sign` as read-only, non-destructive and not open-world.
 
 Hosted preview (draft, not production): the GitHub Pages copy is now built from the branch page files by
-`node preview/build.mjs` (`preview/build.mjs` + `preview/fixtures/`), with three documented shims only (relative API base,
+`node preview/build.mjs` (`preview/build.mjs` + `preview/make-fixtures.mjs`), with three documented shims only (relative API base,
 `/range?...` to fixture files, presets pinned to the fixture window ending 2026-12-31). No hand-edited preview copy.
 `tests/preview-build.test.mjs` fails the build if the preview JS differs from the branch JS by anything other than those
 three shims, or if a shim anchor moves.

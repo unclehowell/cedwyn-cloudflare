@@ -48,7 +48,8 @@ per-item charts; account totals against the free allowance include the whole acc
 
 ## Hosted preview (draft, not production)
 - URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
-- Build: `node preview/build.mjs` writes `_preview/` from the branch page files plus `preview/fixtures/`. The only changes
+- Build: `node preview/build.mjs` writes `_preview/` from the branch page files plus fixtures written by
+  `preview/make-fixtures.mjs` (all test values). The only changes
   to the page files are three shims in `preview/build.mjs` (relative API base, `/range?...` mapped to fixture files, weekly/
   monthly/yearly presets pinned to the fixture window ending 2026-12-31). `tests/preview-build.test.mjs` proves the built
   `cloudflare.js` equals the branch file once the shims are removed, so the preview cannot drift. Custom ranges and live
