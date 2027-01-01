@@ -25,8 +25,13 @@ Every change goes in the same PR with all of these:
 ## Preview and deploy
 - The GitHub Pages mirror (https://unclehowell.github.io/cedwyn-cloudflare/) is review evidence only,
   built from test fixtures; it is not production.
+- The Cloudflare preview is a separate preview Worker or Pages project for the pending PR: `workers.dev` or
+  `pages.dev` only, with no route, no custom domain and no production bindings. Rollback is to delete that preview
+  Worker/Pages project.
+- If the account is at its Workers or Pages project limit, stop and report the blocker. Ask the owner/Muse for a
+  slot or an authorised project to reuse. Never delete another project's preview.
 - The Cloudflare preview goes to the owner before deploy. The apex deploy is owner-gated.
-- One owner bundle, presented through the Muse messenger: deploy Worker `bfe-analytics`, add route
+- One owner bundle, presented through the collaboration channel: deploy Worker `bfe-analytics`, add route
   `bucklerfamily.estate/cloudflare/api/*`, publish the page, verify on the apex and on the mirror.
 - No URL is reported as live until it is live and rendered on the apex and the mirror.
 - The mirror preview may meet gate 1 for review while the apex is blocked; it does not replace the apex gate.
@@ -44,12 +49,18 @@ Every change goes in the same PR with all of these:
   revert), then rebuild.
 - Preview: the gh-pages branch holds only the static review copy; nothing in production reads it, so it needs no
   rollback. To withdraw it, revert the `gh-pages` branch to its previous commit.
+- Cloudflare preview: delete the separate preview Worker/Pages project (for this PR, `cedwyn-cloudflare-pr7-preview`
+  when used). This removes the preview only; no production route, domain or Worker is touched.
 - After rollback, report to Muse with the exact state seen on the apex and the mirror.
 
-## Muse Chats API
-- The Muse Chats API is unpublished and has no endpoint. Use the Muse messenger for now.
-- Do not assume an endpoint or tool list for Muse Chats. Once it is published, adopt it and add a WebMCP manifest
-  in the Muse Chats API space.
+## Collaboration channel
+- Primary: watch MCP at `watch.bucklerfamily.estate/mcp`, pair-by-pair with the paired Muse Cloudflare seat. Send
+  clock-in, questions, decisions, progress and preview links there. Do not publish a Space for this.
+- Fallback: GitHub issue/comments on the pending PR and hive.
+- `WATCH_SEAT_TOKEN` arrives privately via hive/FAO. Never put it in a file, a command, a public comment or a reply.
+  If it is not available, use the GitHub fallback on the pending PR and state that the token is missing.
+- Do not assume a Muse Chats API endpoint or tool list. If the owner later publishes one and asks for adoption,
+  record that instruction first.
 
 ## Existing rules
 - Graphs only on the page: gauges and bars, text in headings and hover tooltips.

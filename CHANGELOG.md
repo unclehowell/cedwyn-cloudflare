@@ -34,6 +34,11 @@ three shims; the anchor check is unit-tested directly.
 
 Repo notes: `agent.md` added with the agent SOP (one pending PR, same-PR changelog/readme/agent.md/rollback, preview as
 review evidence only, owner-gated apex deploy and rollback, +0.0.1 re-release after merge); `README.md` points to it.
+Owner correction (1 Jan 2027): watch MCP at `watch.bucklerfamily.estate/mcp` is the primary collaboration channel,
+pair-by-pair with the paired Muse Cloudflare seat; GitHub issue/comments on the pending PR and hive are fallback. Do not
+publish a Space. `WATCH_SEAT_TOKEN` stays private; if it is missing, use the GitHub fallback and state that it is
+missing. The Cloudflare preview is a separate preview Worker/Pages project (`workers.dev`/`pages.dev` only; rollback
+delete it). If account limits block preview setup, report the blocker; never delete another project's preview.
 
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.

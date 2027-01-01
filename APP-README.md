@@ -63,6 +63,9 @@ per-item charts; account totals against the free allowance include the whole acc
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
 - Preview: the `gh-pages` branch holds only the static review copy; nothing in production reads it. To withdraw it,
   revert `gh-pages` to its previous commit.
+- Cloudflare preview: the separate preview Worker/Pages project for this PR (`cedwyn-cloudflare-pr7-preview` when used;
+  `workers.dev`/`pages.dev` only, no route or custom domain). To withdraw it, delete that preview Worker/Pages project.
+  If account limits block preview setup, report the blocker; never delete another project's preview.
 - After any rollback, verify the apex and the mirror and report the state seen.
 - Agent rules and the rigid SOP: [agent.md](agent.md).
 — Cedwyn editors
