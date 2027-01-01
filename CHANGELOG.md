@@ -4,8 +4,18 @@
 Range bar charts use their own allowance again: per-bar allowance ticks and the amber/red colours at 80% and 95%
 are drawn for weekly, monthly, yearly and custom ranges. Before this fix the range pass passed `lims` to the bar
 renderer, which ignored it, so range bars were always plain blue with no allowance mark. Single-day bars and meters
-are unchanged. Backend: no logic change; this release also redeploys `bfe-analytics` v1.1.0 (range API) and routes
-`bucklerfamily.estate/cloudflare/api/*` to it.
+are unchanged.
+
+Edge cases settled and covered by `node --test` (`tests/vbars.test.mjs`, fixture `tests/fixtures/range-weekly.json`):
+- a bar with no allowance (missing `lims` entry, or allowance 0) stays plain blue, has no tick, and its tooltip has no allowance;
+- an allowance larger than the data expands the axis only when its tick is drawn (per-bar `lims`, or scalar `lim` with `showLim`); a scalar `lim` alone colours bars but keeps the axis data-sized;
+- range tooltips show the rounded value and the rounded allowance in the same full number format with thousands separators (`12,345 / 100,000`); single-day tooltips carry no allowance, as before.
+
+Version: the Cloudflare webapp is `1.1.1` everywhere (`VERSION`, footer, asset query strings, `worker/index.js` `VERSION`,
+API JSON `version`, MCP `serverInfo`, `llms.txt`). The shared Worker `bfe-analytics` also serves the Analytics webapp (45 of 59),
+which keeps its own version `1.2.0`; nothing under `/cloudflare/` reports the Analytics version. Deploying the backend
+(Worker `bfe-analytics` from this release plus route `bucklerfamily.estate/cloudflare/api/*`) is part of the owner-approved
+release bundle and has not been done yet.
 
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.
