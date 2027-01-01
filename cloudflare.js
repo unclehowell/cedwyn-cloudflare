@@ -8,7 +8,7 @@ function num(){var n=d.querySelector(".ghf-v2-chain .ghf-v2-name");if(!n)return 
  var s=n.querySelector("small");
  if(s&&!s.hasAttribute("data-cfw-slot"))return true;
  var t=SLOT+" "+WORD[lg()]+" "+OF;
- if(!s){s="";s=d.createElement("small");s.setAttribute("data-cfw-slot","");n.appendChild(s);}
+ if(!s){s=d.createElement("small");s.setAttribute("data-cfw-slot","");n.appendChild(s);}
  if(s.textContent!==t){s.textContent="";var a=d.createElement("a");a.className="cw-parcel-link";a.href="/parcels/";a.setAttribute("data-parcel-slot",SLOT);a.setAttribute("data-parcel-of",OF);a.style.color="inherit";a.style.textDecoration="none";a.textContent=t;s.appendChild(a);}
  return true;}
 function strip(){var up=d.querySelector(".ghf-v2-up");if(!up)return false;
@@ -160,7 +160,6 @@ function drawRange(r){
 }
 function ymdLocal(d){return d.toISOString().slice(0,10);}
 function presetDates(name){
- /* preview only: the end date is pinned to the fixture window (31 Dec 2026) so the preset requests always hit api/range-* fixtures */
  var end=new Date(Date.UTC(2026,11,31)),days=name==="yearly"?365:name==="monthly"?30:7;
  return{start:ymdLocal(new Date(end-(days-1)*864e5)),end:ymdLocal(end)};
 }
@@ -185,18 +184,22 @@ function initRange(){
   if(v==="custom")applyRange("custom",$("cf-start").value,$("cf-end").value);else applyRange(v);});
 }
 function gb(r){var tb=$("gb-rows");if(!tb||!r||!r.rows)return;var gn=$("gb-n");if(gn)gn.textContent="("+r.rows.length+")";tb.innerHTML=r.rows.slice(0,20).map(function(x){return"<tr><td>"+esc(x.version)+"</td><td>"+esc((x.at||"").slice(0,10))+"</td><td>"+esc(x.change)+"</td><td>"+esc(x.who)+"</td></tr>";}).join("");}
-function get(p){if(p.indexOf("/range?")===0){var q=new URLSearchParams(p.slice(p.indexOf("?")+1)),s=q.get("start"),e=q.get("end");p="/range-"+s+"-"+e;}return fetch(BASE+p,{cache:"no-store"}).then(function(r){return r.json();});}
+function get(p){if(p.indexOf("/range?")===0){var q=new URLSearchParams(p.slice(p.indexOf("?")+1)),s=q.get("start"),e=q.get("end");if(["2026-12-25..2026-12-31","2026-12-02..2026-12-31","2026-01-01..2026-12-31"].indexOf(s+".."+e)<0)return Promise.resolve({error:"custom ranges need the live API; this static preview has weekly, monthly and yearly fixtures only"});p="/range-"+s+"-"+e;}return fetch(BASE+p,{cache:"no-store"}).then(function(r){return r.json();});}
 function load(){Promise.all([get("/snapshot"),get("/history?hours=24").catch(function(){return null;})]).then(function(a){if(a[0]&&a[0].d1){SNAP=a[0];HIST=a[1];draw(a[0],a[1]);initRange();}}).catch(function(e){$("cf-upd").textContent="unavailable";});
  get("/guestbook").then(gb).catch(function(){});}
 load();setInterval(load,5*60*1000);
 
-/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy) */
-var TOOLS=null;
-function call(name,args){return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
+/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy).
+   Guardrails: only this webapp's own tools (cloudflare_* prefix) are accepted and registered; the page refuses any
+   other name, sends no partition or database target, and marks every tool except the guest book sign as read-only. */
+var TOOLS=null,NS_PREFIX="cloudflare_";
+function call(name,args){if(!TOOLS||TOOLS.indexOf(name)<0)return Promise.reject(new Error("unknown tool: "+String(name).slice(0,80)));if(args!=null&&(typeof args!=="object"||Array.isArray(args)))return Promise.reject(new Error("arguments must be an object"));return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
 function mc(){if(document.modelContext&&typeof document.modelContext.registerTool==="function")return document.modelContext;if(navigator.modelContext&&typeof navigator.modelContext.registerTool==="function")return navigator.modelContext;return null;}
-fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){TOOLS=j.tools||[];
- var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.map(function(t){return t.name;}),run:call,endpoint:BASE+"/mcp",registered:done};
- if(!ctx)return;TOOLS.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false},
+fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+ var raw=((j&&j.tools)||[]).filter(function(t){return t&&typeof t.name==="string"&&t.name.indexOf(NS_PREFIX)===0&&typeof t.description==="string"&&t.inputSchema&&typeof t.inputSchema==="object";});
+ TOOLS=raw.map(function(t){return t.name;});
+ var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.slice(),run:call,endpoint:BASE+"/mcp",registered:done};
+ if(!ctx)return;raw.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false,idempotentHint:t.name!=="cloudflare_guestbook_sign",openWorldHint:false},
   execute:function(input){return call(t.name,input||{}).then(function(r){return{content:[{type:"text",text:JSON.stringify(r)}]};},function(e){return{content:[{type:"text",text:String(e.message||e)}],isError:true};});}});
   if(p&&p.then)p.then(function(){done.push(t.name);},function(){});else done.push(t.name);}catch(e){}});
 }).catch(function(){});
