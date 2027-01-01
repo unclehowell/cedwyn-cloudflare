@@ -8,6 +8,7 @@ const LIM = { d1_rows_written_day: 100000, d1_rows_read_day: 5000000, d1_storage
 const VERSION = '1.1.1';
 const NOTE = 'HOSTED PREVIEW FIXTURE (GitHub Pages copy of branch fix/v1.1.1-range-bars). All values are test values for layout checks; not production data.';
 const ymd = d => d.toISOString().slice(0, 10);
+const J = o => JSON.stringify(o, null, 1);   // one item per line: easy to read in review
 const w7 = [52000, 31000, 42000, 61000, 88000, 74000, 96500];
 const wr7 = [44000, 22000, 51000, 63000, 82000, 84000, 97000];
 const rep = (arr, n) => Array.from({ length: n }, (_, i) => arr[i % arr.length]);
@@ -40,11 +41,11 @@ export function writeFixtures(dir) {
       last24h_top_pages: [{ host: 'bucklerfamily.estate', path: '/', views: 4000 }] },
     pages: []
   };
-  writeFileSync(join(dir, 'snapshot'), JSON.stringify(snap));
-  writeFileSync(join(dir, 'index'), JSON.stringify({ webapp: 'cloudflare', slot: '43 of 59', version: VERSION, hosted_preview: true, fixture: true }));
-  writeFileSync(join(dir, 'history'), JSON.stringify({ hours: 48, fields: {}, points: [] }));
-  writeFileSync(join(dir, 'guestbook'), JSON.stringify({ webapp: 'cloudflare', rows: [] }));
-  writeFileSync(join(dir, 'mcp'), JSON.stringify({ name: 'cedwyn-cloudflare', hosted_preview: true, tools: [] }));
+  writeFileSync(join(dir, 'snapshot'), J(snap));
+  writeFileSync(join(dir, 'index'), J({ webapp: 'cloudflare', slot: '43 of 59', version: VERSION, hosted_preview: true, fixture: true }));
+  writeFileSync(join(dir, 'history'), J({ hours: 48, fields: {}, points: [] }));
+  writeFileSync(join(dir, 'guestbook'), J({ webapp: 'cloudflare', rows: [] }));
+  writeFileSync(join(dir, 'mcp'), J({ name: 'cedwyn-cloudflare', hosted_preview: true, tools: [] }));
   writeFileSync(join(dir, 'llms.txt'), `Hosted preview fixture for cloudflare v${VERSION} (PR #7, draft). Page: ./  Snapshot: api/snapshot  Range presets: api/range-2026-12-25-2026-12-31 (weekly), api/range-2026-12-02-2026-12-31 (monthly), api/range-2026-01-01-2026-12-31 (yearly; 90-day fixture window 2026-10-03 to 2026-12-31). All values are test values for layout checks.\n`);
   function range(dataStart, reqEnd, written, workers) {
     const dates = written.map((_, i) => ymd(new Date(Date.parse(dataStart) + i * 864e5)));
@@ -61,7 +62,7 @@ export function writeFixtures(dir) {
       dates
     };
   }
-  writeFileSync(join(dir, 'range-2026-12-25-2026-12-31'), JSON.stringify(range('2026-12-25', '2026-12-31', w7, wr7)));
-  writeFileSync(join(dir, 'range-2026-12-02-2026-12-31'), JSON.stringify(range('2026-12-02', '2026-12-31', rep(w7, 30), rep(wr7, 30))));
-  writeFileSync(join(dir, 'range-2026-01-01-2026-12-31'), JSON.stringify(range('2026-10-03', '2026-12-31', Array(90).fill(1000), Array(90).fill(1200))));
+  writeFileSync(join(dir, 'range-2026-12-25-2026-12-31'), J(range('2026-12-25', '2026-12-31', w7, wr7)));
+  writeFileSync(join(dir, 'range-2026-12-02-2026-12-31'), J(range('2026-12-02', '2026-12-31', rep(w7, 30), rep(wr7, 30))));
+  writeFileSync(join(dir, 'range-2026-01-01-2026-12-31'), J(range('2026-10-03', '2026-12-31', Array(90).fill(1000), Array(90).fill(1200))));
 }
