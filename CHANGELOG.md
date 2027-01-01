@@ -32,13 +32,22 @@ Hosted preview (draft, not production): the GitHub Pages copy is now built from 
 `tests/preview-build.test.mjs` fails the build if the preview JS differs from the branch JS by anything other than those
 three shims; the anchor check is unit-tested directly.
 
+Cloudflare Pages preview (1 Jan 2027, draft PR #7, non-production): the existing Pages project `cedwyn` (which serves
+`/cloudflare/`, production branch `site`) now also holds a Direct Upload preview deployment of this branch, with no new
+project and no change to production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`. Preview URL:
+https://0ecca579.cedwyn-274.pages.dev/cloudflare/ (deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`, environment
+`preview`, branch `fix/v1.1.1-range-bars`, commit `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`). Verified externally
+rendered: v1.1.1 footer, weekly and yearly range bars rendered from static test fixtures. Rollback: delete that preview
+deployment only; project, production deployment, domain, route and Worker stay untouched.
+
 Repo notes: `agent.md` added with the agent SOP (one pending PR, same-PR changelog/readme/agent.md/rollback, preview as
 review evidence only, owner-gated apex deploy and rollback, +0.0.1 re-release after merge); `README.md` points to it.
 Owner correction (1 Jan 2027): watch MCP at `watch.bucklerfamily.estate/mcp` is the primary collaboration channel,
 pair-by-pair with the paired Muse Cloudflare seat; GitHub issue/comments on the pending PR and hive are fallback. Do not
 publish a Space. `WATCH_SEAT_TOKEN` stays private; if it is missing, use the GitHub fallback and state that it is
-missing. The Cloudflare preview is a separate preview Worker/Pages project (`workers.dev`/`pages.dev` only; rollback
-delete it). If account limits block preview setup, report the blocker; never delete another project's preview.
+missing. The Cloudflare preview reuses the existing Pages project that serves `/cloudflare/` for a non-production
+preview deployment (`pages.dev` only; rollback deletes that deployment only; no new project or account slot). If no
+such project exists, state exact project evidence and wait for the owner decision; never delete another project's preview.
 
 ## v1.1.0 (27 Dec 2026)
 Date picker at the top: Weekly (last 7 days), Monthly (last 30 days), Yearly (last 365 days) and Custom start/end.
