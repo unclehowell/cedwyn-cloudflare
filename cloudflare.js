@@ -8,7 +8,7 @@ function num(){var n=d.querySelector(".ghf-v2-chain .ghf-v2-name");if(!n)return 
  var s=n.querySelector("small");
  if(s&&!s.hasAttribute("data-cfw-slot"))return true;
  var t=SLOT+" "+WORD[lg()]+" "+OF;
- if(!s){s=d.createElement("small");s.setAttribute("data-cfw-slot","");n.appendChild(s);}
+ if(!s){s="";s=d.createElement("small");s.setAttribute("data-cfw-slot","");n.appendChild(s);}
  if(s.textContent!==t){s.textContent="";var a=d.createElement("a");a.className="cw-parcel-link";a.href="/parcels/";a.setAttribute("data-parcel-slot",SLOT);a.setAttribute("data-parcel-of",OF);a.style.color="inherit";a.style.textDecoration="none";a.textContent=t;s.appendChild(a);}
  return true;}
 function strip(){var up=d.querySelector(".ghf-v2-up");if(!up)return false;
@@ -160,7 +160,8 @@ function drawRange(r){
 }
 function ymdLocal(d){return d.toISOString().slice(0,10);}
 function presetDates(name){
- var end=new Date(),days=name==="yearly"?365:name==="monthly"?30:7;
+ /* preview only: the end date is pinned to the fixture window (31 Dec 2026) so the preset requests always hit api/range-* fixtures */
+ var end=new Date(Date.UTC(2026,11,31)),days=name==="yearly"?365:name==="monthly"?30:7;
  return{start:ymdLocal(new Date(end-(days-1)*864e5)),end:ymdLocal(end)};
 }
 function applyRange(name,start,end,push){
