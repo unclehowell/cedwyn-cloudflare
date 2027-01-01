@@ -34,6 +34,12 @@ Address: https://bucklerfamily.estate/cloudflare (the apex forwards to https://c
 Aggregates only: no IPs, user agents, account, zone or database ids. Projects outside the estate are left out of the
 per-item charts; account totals against the free allowance include the whole account.
 
+## API shape and versions (v1.1.1 decisions)
+- API root: `GET /cloudflare/api/` returns the JSON index (200, no redirect). `/cloudflare/api` (no trailing slash) answers the same way. Unknown paths under `/cloudflare/api/` return JSON `404 {"error":"not found","see":"/cloudflare/api/"}`. The page URL `/cloudflare` redirects 301 to `/cloudflare/`.
+- Live status: the Worker route `bucklerfamily.estate/cloudflare/api/*` is not deployed yet, so on the apex `/cloudflare/api/*` returns the apex router's HTML 404 and the live v1.1.0 page cannot load its data. Deploying the route and the Worker is the owner-approved release step.
+- Version: the Cloudflare webapp reports `1.1.1` everywhere (`VERSION`, footer, asset query, `worker/index.js` `VERSION`, API JSON `version`, MCP `serverInfo`). The shared Worker `bfe-analytics` also serves the Analytics webapp (45 of 59), which keeps its own version `1.2.0`. The shared header/footer version comes from the site build and is not this webapp's version.
+- Tests: `node --test` runs `tests/vbars.test.mjs` against `cloudflare.js` with `tests/fixtures/range-weekly.json` (bar renderer, monthly bucket, allowance edge cases, tooltip rounding).
+
 ## Rollback
 - Page: remove the `cloudflare` entry from themes.json and sections.lock on main (one revert) and rebuild.
 - Backend: delete the Worker route `bucklerfamily.estate/cloudflare/api/*` in the zone's Worker routes, or roll the Worker
