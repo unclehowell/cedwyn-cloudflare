@@ -32,13 +32,20 @@ Hosted preview (draft, not production): the GitHub Pages copy is now built from 
 `tests/preview-build.test.mjs` fails the build if the preview JS differs from the branch JS by anything other than those
 three shims; the anchor check is unit-tested directly.
 
-Cloudflare Pages preview (1 Jan 2027, draft PR #7, non-production): the existing Pages project `cedwyn` (which serves
-`/cloudflare/`, production branch `site`) now also holds a Direct Upload preview deployment of this branch, with no new
-project and no change to production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`. Preview URL:
-https://0ecca579.cedwyn-274.pages.dev/cloudflare/ (deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`, environment
-`preview`, branch `fix/v1.1.1-range-bars`, commit `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`). Verified externally
-rendered: v1.1.1 footer, weekly and yearly range bars rendered from static test fixtures. Rollback: delete that preview
-deployment only; project, production deployment, domain, route and Worker stay untouched.
+Cloudflare Pages preview (2 Jan 2027, draft PR #7, non-production): the existing Pages project `cedwyn` (which serves
+`/cloudflare/`, production branch `site`) holds a Direct Upload preview deployment rebuilt with the standard self-contained
+BucklerFamily header, legal footer and day/night theme shell around the gauges/bars, with no new project and no change to
+production deployment `0ce312f3-4035-4ef4-9b48-b9d61bfa1e24`. Preview URL:
+https://3975ed3c.cedwyn-274.pages.dev/cloudflare/ (deployment `3975ed3c-2bde-4fdd-89f2-fbaae4895bed`, environment
+`preview`, branch `fix/v1.1.1-range-bars`, commit `ad7409d7e8a30c0752f07c9e5547b3a99cec3845`). The shell comes from brand
+guideline v0.1.0 (as of 2027-01-01): `preview/brand.css`, `preview/brand.js`, `preview/brand-mark.svg`, wired into the
+preview by `preview/build.mjs`; the apex branch page still uses the shared `/_cedwyn` loader. Verified externally rendered
+on 2 Jan 2027: `ghf-v2` header with `Cloudflare 43 of 59`, legal footer `ghf-lf`, light/dark toggle stored as `ghf-theme`,
+26 SVG charts/icons, weekly range note, no horizontal overflow on desktop or at 390px. The preview JS loader now decodes
+UTF-8 so text shows `·` correctly. Old previews `0ecca579-bee0-424f-9c32-9e844ef78c37` and
+`3e241230-7ca4-4b6e-aa4b-f7d20f66a584` were deleted after verification and return 404. Rollback: delete that preview
+deployment only; project, production deployment, domain, route and Worker stay untouched. Design flywheel (2 Jan 2027):
+checked the central guideline version/as-of; Better Design and Superdesign Skill were considered for this round.
 
 Repo notes: `agent.md` added with the agent SOP (one pending PR, same-PR changelog/readme/agent.md/rollback, preview as
 review evidence only, owner-gated apex deploy and rollback, +0.0.1 re-release after merge); `README.md` points to it.
