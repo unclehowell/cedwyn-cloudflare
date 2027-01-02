@@ -38,6 +38,15 @@ test('preview page, css and fixtures build cleanly and match the version', () =>
     assert.doesNotMatch(html, /\/cloudflare\/api/);
     assert.doesNotMatch(html, /_cedwyn/);
     assert.equal(readFileSync(join(out, 'cloudflare.css'), 'utf8'), read('cloudflare.css'));
+    assert.match(html, /class="ghf-v2 ghf-ui"/, 'BucklerFamily header present');
+    assert.match(html, /class="ghf-lf ghf-ui"/, 'BucklerFamily legal footer present');
+    assert.match(html, /<b>Cloudflare<\/b><small>43 of 59<\/small>/, 'webapp counter in header');
+    assert.match(html, /href="brand.css"/, 'brand tokens/css linked');
+    assert.match(html, /src="brand.js"/, 'theme/drawer script linked');
+    assert.match(html, /ghf-theme/, 'day/night theme script present');
+    assert.equal(readFileSync(join(out, 'brand.css'), 'utf8'), read('preview/brand.css'));
+    assert.equal(readFileSync(join(out, 'brand.js'), 'utf8'), read('preview/brand.js'));
+    assert.equal(readFileSync(join(out, 'brand-mark.svg'), 'utf8'), read('preview/brand-mark.svg'));
     for (const r of PREVIEW_RANGES) {
       const [wantStart, wantEnd] = r.split('..');
       const f = JSON.parse(readFileSync(join(out, 'api', 'range-' + r.replace('..', '-')), 'utf8'));
