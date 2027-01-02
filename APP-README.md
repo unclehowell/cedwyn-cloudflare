@@ -51,11 +51,15 @@ per-item charts; account totals against the free allowance include the whole acc
 ## Hosted preview (draft, not production)
 - GitHub Pages URL: https://unclehowell.github.io/cedwyn-cloudflare/ (branch `gh-pages`, generated; not deployed to any Worker).
 - Cloudflare Pages preview URL (PR #7, non-production; no new project, production untouched):
-  https://0ecca579.cedwyn-274.pages.dev/cloudflare/ — existing project `cedwyn`, deployment
-  `0ecca579-bee0-424f-9c32-9e844ef78c37`, environment `preview`, branch `fix/v1.1.1-range-bars`, commit
-  `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`. Verified externally rendered on 1 Jan 2027: v1.1.1 footer, weekly and
-  yearly range bars rendered from the static fixtures. All values are test values; custom ranges and live WebMCP
-  tool calls need the deployed Worker.
+  https://3975ed3c.cedwyn-274.pages.dev/cloudflare/ — existing project `cedwyn`, deployment
+  `3975ed3c-2bde-4fdd-89f2-fbaae4895bed`, environment `preview`, branch `fix/v1.1.1-range-bars`, commit
+  `ad7409d7e8a30c0752f07c9e5547b3a99cec3845`. It renders the standard self-contained BucklerFamily header, legal footer and
+  day/night theme shell (brand guideline v0.1.0, as of 2027-01-01) around the gauges/bars: `preview/brand.css`,
+  `preview/brand.js`, `preview/brand-mark.svg`, wired into the preview by `preview/build.mjs`; the apex branch page still
+  uses the shared `/_cedwyn` loader. Verified externally rendered on 2 Jan 2027: `ghf-v2` header with `Cloudflare 43 of
+  59`, legal footer, light/dark toggle, 26 SVG charts/icons, no horizontal overflow on desktop or at 390px. All values are
+  test values; custom ranges and live WebMCP tool calls need the deployed Worker. Old previews
+  `0ecca579-bee0-424f-9c32-9e844ef78c37` and `3e241230-7ca4-4b6e-aa4b-f7d20f66a584` are deleted and return 404.
 - Build: `node preview/build.mjs` writes `_preview/` from the branch page files plus fixtures written by
   `preview/make-fixtures.mjs` (all test values). The only changes
   to the page files are three shims in `preview/build.mjs` (relative API base, `/range?...` mapped to fixture files, weekly/
@@ -70,9 +74,10 @@ per-item charts; account totals against the free allowance include the whole acc
 - Preview: the `gh-pages` branch holds only the static review copy; nothing in production reads it. To withdraw it,
   revert `gh-pages` to its previous commit.
 - Cloudflare preview: delete the preview deployment only from existing project `cedwyn` (deployment
-  `0ecca579-bee0-424f-9c32-9e844ef78c37`; Cloudflare dashboard or API `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/0ecca579-bee0-424f-9c32-9e844ef78c37`).
-  This removes the preview only; the project, production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b` (v1.1.0),
-  domain, route and Worker are untouched. Never create a new Worker/Pages project or delete another project's preview.
+  `3975ed3c-2bde-4fdd-89f2-fbaae4895bed`; Cloudflare dashboard or API `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/3975ed3c-2bde-4fdd-89f2-fbaae4895bed`).
+  This removes the preview only; the project, production deployment `0ce312f3-4035-4ef4-9b48-b9d61bfa1e24` (canonical
+  production, built 2 Jan 2027), domain, route and Worker are untouched. Never create a new Worker/Pages project or delete
+  another project's preview.
 - After any rollback, verify the apex and the mirror and report the state seen.
 - Agent rules and the rigid SOP: [agent.md](agent.md).
 — Cedwyn editors
