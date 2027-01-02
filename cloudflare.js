@@ -1,4 +1,4 @@
-/* cloudflare.js · webapp 43 of 59 · v1.0.0 · graphs only (inline SVG, no libraries) + WebMCP tools. - Cedwyn editors */
+/* cloudflare.js · webapp 43 of 59 · v1.1.1 · graphs only (inline SVG, no libraries) + WebMCP tools. - Cedwyn editors */
 /* Header: "43 of 59" in the header's own numbering slot (.ghf-v2-name small) until the area registry gives the slot; the
    header's third row stays hidden except for the shared Garden banner (same rule as Tithe H3 v0.1.1). */
 (function(){
@@ -53,14 +53,17 @@ function hbars(id,rows,opt){opt=opt||{};if(!rows.length)return none(id);var two=
   else{o+='<rect class="'+ca+'" x="'+x0+'" y="'+(y+3)+'" width="'+aw+'" height="12" rx="2"/><text class="val" x="'+(W-2)+'" y="'+(y+13)+'" text-anchor="end">'+k(r.a)+'</text>';}});
  if(opt.max&&opt.max<=mx){var lx=x0+opt.max/mx*bw;o+='<line class="lim" x1="'+lx+'" x2="'+lx+'" y1="0" y2="'+h+'"/>';}
  $(id).innerHTML=(opt.key||"")+svg(h,o);}
-/* vertical bars with x labels; lim = allowance line */
+/* vertical bars with x labels; lim = allowance line, lims = one allowance per bar (date ranges) */
 function vbars(id,vals,labs,opt){opt=opt||{};if(!vals.length)return none(id);var h=150,top=14,bot=20,x0=34,cw=(W-x0)/vals.length,o="";
- var mx=Math.max.apply(null,vals.concat([opt.lim&&opt.showLim?opt.lim:0,1]));
+ var lims=opt.lims||null,extra=[opt.lim&&opt.showLim?opt.lim:0,1];
+ if(lims)extra=extra.concat(lims.map(function(x){return x>0?x:0;}));
+ var mx=Math.max.apply(null,vals.concat(extra));
  [0,0.5,1].forEach(function(f){var y=top+(1-f)*(h-top-bot);o+='<line class="ax" x1="'+x0+'" x2="'+W+'" y1="'+y+'" y2="'+y+'"/><text class="lab" x="'+(x0-3)+'" y="'+(y+4)+'" text-anchor="end">'+k(mx*f)+'</text>';});
- vals.forEach(function(v,i){var bh=v/mx*(h-top-bot),x=x0+i*cw+cw*0.12,c=opt.lim?cls(v/opt.lim*100):"b1";
-  o+='<rect class="'+c+'" x="'+x+'" y="'+(h-bot-bh)+'" width="'+Math.max(1,cw*0.76)+'" height="'+Math.max(v>0?1:0,bh)+'"><title>'+esc(labs[i])+": "+Math.round(v).toLocaleString("en-GB")+'</title></rect>';
+ vals.forEach(function(v,i){var bh=v/mx*(h-top-bot),x=x0+i*cw+cw*0.12,lv=lims?(i<lims.length?(lims[i]||0):0):opt.lim,c=lv>0?cls(v/lv*100):"b1";
+  o+='<rect class="'+c+'" x="'+x+'" y="'+(h-bot-bh)+'" width="'+Math.max(1,cw*0.76)+'" height="'+Math.max(v>0?1:0,bh)+'"><title>'+esc(labs[i])+": "+Math.round(v).toLocaleString("en-GB")+(lims&&lv>0?" / "+Math.round(lv).toLocaleString("en-GB"):"")+'</title></rect>';
   var every=Math.ceil(vals.length/8);if(i%every===0||i===vals.length-1)o+='<text class="lab" x="'+(x+cw*0.38)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(opt.short?opt.short(labs[i]):labs[i])+'</text>';});
  if(opt.lim&&opt.showLim){var ly=top+(1-opt.lim/mx)*(h-top-bot);o+='<line class="lim" x1="'+x0+'" x2="'+W+'" y1="'+ly+'" y2="'+ly+'"/><text class="lab" x="'+W+'" y="'+(ly-3)+'" text-anchor="end">'+k(opt.lim)+'</text>';}
+ if(lims)lims.forEach(function(lv,i){if(!(lv>0)||i>=vals.length)return;var x=x0+i*cw+cw*0.12,ly=top+(1-Math.min(lv,mx)/mx)*(h-top-bot);o+='<line class="lim" x1="'+x+'" x2="'+(x+Math.max(1,cw*0.76))+'" y1="'+ly+'" y2="'+ly+'"/>';});
  $(id).innerHTML=svg(h,o);}
 /* line from the webapp database history */
 function line(id,pts,lim){if(pts.length<2)return none(id);var h=150,top=14,bot=20,x0=34,o="";
@@ -186,13 +189,17 @@ function load(){Promise.all([get("/snapshot"),get("/history?hours=24").catch(fun
  get("/guestbook").then(gb).catch(function(){});}
 load();setInterval(load,5*60*1000);
 
-/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy) */
-var TOOLS=null;
-function call(name,args){return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
+/* WebMCP: the same tools as POST /cloudflare/api/mcp, registered on document.modelContext (current) or navigator.modelContext (legacy).
+   Guardrails: only this webapp's own tools (cloudflare_* prefix) are accepted and registered; the page refuses any
+   other name, sends no partition or database target, and marks every tool except the guest book sign as read-only. */
+var TOOLS=null,NS_PREFIX="cloudflare_";
+function call(name,args){if(!TOOLS||TOOLS.indexOf(name)<0)return Promise.reject(new Error("unknown tool: "+String(name).slice(0,80)));if(args!=null&&(typeof args!=="object"||Array.isArray(args)))return Promise.reject(new Error("arguments must be an object"));return fetch(BASE+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);var res=j.result||{};if(res.isError)throw new Error((res.content&&res.content[0]&&res.content[0].text)||"tool error");return res.structuredContent||res;});}
 function mc(){if(document.modelContext&&typeof document.modelContext.registerTool==="function")return document.modelContext;if(navigator.modelContext&&typeof navigator.modelContext.registerTool==="function")return navigator.modelContext;return null;}
-fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){TOOLS=j.tools||[];
- var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.map(function(t){return t.name;}),run:call,endpoint:BASE+"/mcp",registered:done};
- if(!ctx)return;TOOLS.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false},
+fetch(BASE+"/mcp",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+ var raw=((j&&j.tools)||[]).filter(function(t){return t&&typeof t.name==="string"&&t.name.indexOf(NS_PREFIX)===0&&typeof t.description==="string"&&t.inputSchema&&typeof t.inputSchema==="object";});
+ TOOLS=raw.map(function(t){return t.name;});
+ var ctx=mc(),done=[];window.__cedwynCloudflareMCP={available:!!ctx,tools:TOOLS.slice(),run:call,endpoint:BASE+"/mcp",registered:done};
+ if(!ctx)return;raw.forEach(function(t){try{var p=ctx.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.name!=="cloudflare_guestbook_sign",destructiveHint:false,idempotentHint:t.name!=="cloudflare_guestbook_sign",openWorldHint:false},
   execute:function(input){return call(t.name,input||{}).then(function(r){return{content:[{type:"text",text:JSON.stringify(r)}]};},function(e){return{content:[{type:"text",text:String(e.message||e)}],isError:true};});}});
   if(p&&p.then)p.then(function(){done.push(t.name);},function(){});else done.push(t.name);}catch(e){}});
 }).catch(function(){});

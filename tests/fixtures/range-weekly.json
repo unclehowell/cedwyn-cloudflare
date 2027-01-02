@@ -1,0 +1,154 @@
+{
+"schema": "cedwyn-cloudflare-range/1",
+"version": "1.1.1",
+"generated_at": "2026-12-31T07:45:20Z",
+"start": "2026-12-25",
+"end": "2026-12-31",
+"days": 7,
+"returned_days": 7,
+"first_returned": "2026-12-25",
+"last_returned": "2026-12-31",
+"note": "TEST FIXTURE for tests/vbars.test.mjs: zone days real for Dec 2026; D1/Workers values are test values.",
+"allowances": {
+"d1_rows_written_day": 100000,
+"d1_rows_read_day": 5000000,
+"d1_storage_total": 5000000000.0,
+"d1_db_size": 500000000.0,
+"workers_requests_day": 100000,
+"kv_reads_day": 100000,
+"kv_writes_day": 1000,
+"kv_deletes_day": 1000,
+"kv_lists_day": 1000
+},
+"d1": {
+"written_by_day": [
+52000,
+31000,
+42000,
+61000,
+88000,
+74000,
+96500
+],
+"read_by_day": [
+1040000,
+620000,
+840000,
+1220000,
+1760000,
+1480000,
+1930000
+],
+"totals": {
+"rowsWritten": 444500,
+"rowsRead": 8890000
+},
+"databases": [
+{
+"name": "cedwyn-apps (fixture)",
+"rowsWritten": 444500,
+"rowsRead": 8890000
+}
+]
+},
+"workers": {
+"requests_by_day": [
+44000,
+22000,
+51000,
+63000,
+82000,
+84000,
+97000
+],
+"errors_by_day": [
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"totals": {
+"requests": 443000,
+"errors": 0
+},
+"scripts": [
+{
+"name": "bfe-analytics (fixture)",
+"requests": 443000,
+"errors": 0,
+"cpu_p99_ms": 8.4
+}
+]
+},
+"kv": {
+"read": 700,
+"write": 27,
+"delete": 1,
+"list": 6
+},
+"zone": {
+"days": [
+{
+"date": "2026-12-25",
+"requests": 220701,
+"bytes": 6011100000.0,
+"page_views": 40473,
+"uniques": 12230
+},
+{
+"date": "2026-12-26",
+"requests": 246322,
+"bytes": 6798400000.0,
+"page_views": 51609,
+"uniques": 20215
+},
+{
+"date": "2026-12-27",
+"requests": 299714,
+"bytes": 6909500000.0,
+"page_views": 72797,
+"uniques": 15416
+},
+{
+"date": "2026-12-28",
+"requests": 222239,
+"bytes": 6038900000.0,
+"page_views": 34051,
+"uniques": 15626
+},
+{
+"date": "2026-12-29",
+"requests": 287271,
+"bytes": 8191600000.0,
+"page_views": 47614,
+"uniques": 12679
+},
+{
+"date": "2026-12-30",
+"requests": 211799,
+"bytes": 5246600000.0,
+"page_views": 39605,
+"uniques": 11064
+},
+{
+"date": "2026-12-31",
+"requests": 62665,
+"bytes": 0.0,
+"page_views": 8614,
+"uniques": 5840
+}
+]
+},
+"dates": [
+"2026-12-25",
+"2026-12-26",
+"2026-12-27",
+"2026-12-28",
+"2026-12-29",
+"2026-12-30",
+"2026-12-31"
+]
+}
