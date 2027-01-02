@@ -28,12 +28,20 @@ Every change goes in the same PR with all of these:
 - The Cloudflare preview uses the existing Cloudflare Pages project that already serves `/cloudflare/`
   (`cedwyn`, production branch `site`) for a non-production Direct Upload preview deployment of the pending PR.
   Do not create a new Worker/Pages project or free account slots. The preview lives on `*.pages.dev` only, with no
-  route, no custom domain and no production bindings changed. Production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`
-  (v1.1.0) stays untouched.
-- Current PR #7 preview (verified externally rendered, 1 Jan 2027):
-  https://0ecca579.cedwyn-274.pages.dev/cloudflare/ — deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`,
-  branch `fix/v1.1.1-range-bars`, commit `c5ef561cf56fb6f8df9d8dfd0c7ea9a1e659094f`, environment `preview`.
-  It renders v1.1.1 with the range bars and the weekly/monthly/yearly static fixtures; all data is a test fixture.
+  route, no custom domain and no production bindings changed. Production deployment `0ce312f3-4035-4ef4-9b48-b9d61bfa1e24`
+  (canonical production, built 2 Jan 2027) stays untouched.
+- Never show a webapp without the proper `bucklerfamily.estate` header, legal footer and day/night theme. Visual desktop
+  and mobile check is required before a preview URL is relayed.
+- Current PR #7 preview (verified externally rendered, 2 Jan 2027):
+  https://3975ed3c.cedwyn-274.pages.dev/cloudflare/ — deployment `3975ed3c-2bde-4fdd-89f2-fbaae4895bed`,
+  branch `fix/v1.1.1-range-bars`, commit `ad7409d7e8a30c0752f07c9e5547b3a99cec3845`, environment `preview`.
+  It renders v1.1.1 with the self-contained BucklerFamily header, legal footer and day/night theme shell (brand
+  guideline v0.1.0, as of 2027-01-01) around the range bars and the weekly/monthly/yearly static fixtures; all data is a
+  test fixture. Old previews `0ecca579-bee0-424f-9c32-9e844ef78c37` and `3e241230-7ca4-4b6e-aa4b-f7d20f66a584` are
+  deleted.
+- Design standardisation (2 Jan 2027): check the central brand guideline (`unclehowell/cedwyn-brand`, `GUIDELINE.md`
+  v0.1.0, as of 2027-01-01) before changing any webapp. Daily flywheel: Better Design and Superdesign Skill were considered
+  for this round; glass/liquid-glass remains queued.
 - If no existing Pages project serves `/cloudflare/`, state the exact project evidence and wait for the owner decision.
   Never delete another project's preview.
 - The Cloudflare preview goes to the owner before deploy. The apex deploy is owner-gated.
@@ -57,9 +65,9 @@ Every change goes in the same PR with all of these:
 - Preview: the gh-pages branch holds only the static review copy; nothing in production reads it, so it needs no
   rollback. To withdraw it, revert the `gh-pages` branch to its previous commit.
 - Cloudflare preview: delete the preview deployment only, from existing project `cedwyn` (Cloudflare dashboard
-  Workers & Pages → cedwyn → Deployments → delete deployment `0ecca579-bee0-424f-9c32-9e844ef78c37`, or API
-  `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/0ecca579-bee0-424f-9c32-9e844ef78c37`). This removes
-  the preview only; the project, production deployment `fbe2e287-7f3f-4b1c-9ff6-98f107f7608b`, domain, route and
+  Workers & Pages → cedwyn → Deployments → delete deployment `3975ed3c-2bde-4fdd-89f2-fbaae4895bed`, or API
+  `DELETE /accounts/{account_id}/pages/projects/cedwyn/deployments/3975ed3c-2bde-4fdd-89f2-fbaae4895bed`). This removes
+  the preview only; the project, production deployment `0ce312f3-4035-4ef4-9b48-b9d61bfa1e24`, domain, route and
   Worker are untouched.
 - After rollback, report to Muse with the exact state seen on the apex and the mirror.
 
